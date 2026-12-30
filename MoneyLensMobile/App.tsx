@@ -1,10 +1,10 @@
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { WelcomeScreen } from './src/screens/welcome/WelcomeScreen';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {AppNavigator} from './src/navigation/AppNavigator';
 
 function App() {
   return (
     <SafeAreaProvider>
-      <WelcomeScreen />
+      <AppNavigator />
     </SafeAreaProvider>
   );
 }

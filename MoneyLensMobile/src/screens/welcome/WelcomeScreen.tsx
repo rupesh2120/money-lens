@@ -1,9 +1,20 @@
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import {
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { SignInForm } from './SignInForm';
 
-export function WelcomeScreen() {
+type WelcomeScreenProps = {
+  onSkip: () => void;
+};
+
+export function WelcomeScreen({ onSkip }: WelcomeScreenProps) {
   return (
     <SafeAreaView style={styles.screen}>
       <StatusBar barStyle="dark-content" />
@@ -20,6 +31,13 @@ export function WelcomeScreen() {
             <Text style={styles.brandMarkText}>M</Text>
           </View>
           <Text style={styles.brandName}>Money Lens</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onSkip}
+            style={styles.skipButton}
+          >
+            <Text style={styles.skipText}>Skip setup</Text>
+          </Pressable>
         </View>
 
         <View style={styles.content}>
@@ -88,5 +106,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     textAlign: 'center',
+  },
+  skipButton: {
+    marginLeft: 'auto',
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  skipText: {
+    color: colors.primary,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

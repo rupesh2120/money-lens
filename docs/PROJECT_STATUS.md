@@ -6,7 +6,7 @@ This is the progress log for our hands-on learning project. Update it after each
 
 ## Current position
 
-The learner created the React Native starter app in `MoneyLensMobile` and reports a successful Android build and launch command. The generated debug APK exists, and the learner confirms the starter screen appears on the emulator. The Node.js backend and MongoDB database have not been set up.
+The mobile prototype opens on Welcome. **Skip setup** replaces Welcome with a placeholder Home screen. The learner confirmed the earlier starter build on the emulator. The navigation changes still need an Android rebuild and device check.
 
 ## Progress
 
@@ -14,15 +14,16 @@ The learner created the React Native starter app in `MoneyLensMobile` and report
 |---|---|---|
 | Product and MVP | Planning documented | [PRD](PRD.md), [MVP scope](MVP_SCOPE.md) and [feature matrix](FEATURE_MATRIX.md) describe the intended product. |
 | Design | Planning documented | [System](SYSTEM_DESIGN.md), [API](API_DESIGN.md), [database](DB_DESIGN.md) and [Stitch prompt](STITCH_UI_UX_PROMPT.md) are proposals. |
-| Mobile app | Starter generated | React Native 0.89.1 with TypeScript and Community CLI; Android build succeeded and the learner confirms the starter screen is visible. Redux is not implemented. |
+| Mobile app | Navigation implemented | React Native 0.89.1 with TypeScript and a typed native stack. The Jest render test passes. Redux is pending. |
 | Backend | Not started | Node.js, TypeScript and Fastify are planned. |
 | Database | Not started | MongoDB and its Node.js driver are planned; no database connection has been verified. |
-| Authentication, features and deployment | UI started | Welcome screen is a UI prototype; no authentication provider, backend API or deployment is implemented. |
+| Authentication | Deferred | Sign-in is disabled. Skip setup is available for prototype testing. Implement authentication and server-side access controls before exposing real financial data. |
+| Deployment | Planned | No deployment is configured. |
 | Investment discovery | Planned; provider approval needed | The intended connect flow is documented; no integration or access has been verified. Manual entry remains part of the MVP. |
 
 ## Repository and environments
 
-The learner chose one repository containing `MoneyLensMobile`, a future backend and `docs`. The generated mobile app currently has its own Git repository and uncommitted changes; preserve them when moving to the root repository. Separate development, staging and production environments are planned; none is configured yet. Do not commit real secrets, private keys or personal financial data.
+The learner chose one repository containing `MoneyLensMobile`, a future backend and `docs`. A single root Git repository is initialized and the user reports pushing it to GitHub; local `main` matches the last locally known `origin/main`. The former nested mobile Git metadata is preserved in `~/Desktop/money-lens-git-backup/mobile-git`. Separate development, staging and production environments are planned; none is configured yet. Do not commit real secrets, private keys or personal financial data.
 
 ## Design reference
 
@@ -30,12 +31,20 @@ The learner chose one repository containing `MoneyLensMobile`, a future backend 
 
 ## Next suggested step
 
-Root `.gitignore` exists. The learner moved the nested mobile Git metadata to `~/Desktop/money-lens-git-backup/mobile-git`; the backup and its initial commit were verified. App files remain in place. The root repository has not yet been initialized; review the `debug.keystore` exception before staging. Development, staging and production are planned, not configured.
+Rebuild the Android app, tap **Skip setup**, and confirm Home appears. Press Android Back and verify that Welcome stays off the stack. Add a test for this transition.
+
+Review the tracked Android `debug.keystore` separately. Keep production signing keys separate from development keys.
 
 ## Activity log
 
 | Date | Step | Result and verification | Next / blocker |
 |---|---|---|---|
+| 30 December 2026 | Connected Welcome and Home | Verified `AppNavigator` uses `replace` for Skip setup. Authentication is deferred. | Check navigation on Android. |
+| 30 December 2026 | Updated Jest configuration | The existing render test passed with the local configuration. It does not exercise Skip setup. | Add navigation coverage. |
+| Date not recorded | Configured Android Back setting | Learner added `android:enableOnBackInvokedCallback="false"`; verified in manifest. Rebuild pending. | Create Home screen and navigator. |
+| Date not recorded | Configured Android activity | Learner added `RNScreensFragmentFactory` to `MainActivity.kt`; verified read-only. A rebuild has not yet verified the change. | Configure Android Back behavior, then build navigation. |
+| Date not recorded | Installed React Navigation | Learner reported success; verified `package.json` lists navigation core 7.5.5, native stack 7.22.0 and screens 4.31.0. Native configuration and app navigation remain pending. | Configure Android `MainActivity.kt`. |
+| Date not recorded | Created and pushed root repository | Learner reports pushing; local `main` has commit `3fe5d1c` and matches the locally stored `origin/main` reference. No fresh network check was performed. The tracked Android debug keystore needs review; filename checks do not prove the repository is secret-free. | Review debug signing key and start navigation. |
 | Date not recorded | Backed up nested mobile Git metadata | Verified the backup directory and initial commit `27aafd2`; no `.git` remains in the mobile app and root Git is not initialized. | Initialize the root repository and review ignore rules before staging. |
 | Date not recorded | Checked mobile Git history | Learner reports `27aafd2 Initial commit`; uncommitted mobile work was previously verified. | Preserve the nested Git metadata before root initialization. |
 | Date not recorded | Added root .gitignore | Learner created the file; verified read-only. Root Git is not initialized; mobile app still has its own repository with uncommitted changes and a debug keystore exception. | Inspect existing mobile history before planning the root repository. |

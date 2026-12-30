@@ -222,11 +222,53 @@ The learner added a disabled `Pressable` button and a “Sign-in is coming soon�
 
 ## Planned: one repository and separate environments
 
-We chose one Git repository for the mobile app, future backend and documentation. The React Native generator already created a separate repository inside `MoneyLensMobile`, so we must preserve its existing history and uncommitted work before setting up the root repository. The learner ran `git log --oneline -3` inside `MoneyLensMobile` and reported one initial commit (`27aafd2`). The learner moved `MoneyLensMobile/.git` to `~/Desktop/money-lens-git-backup/mobile-git`. The backup and original commit were verified; the app files stayed in place. The root repository has **not yet been initialized**, and its future history will start separately.
+We chose one Git repository for the mobile app, future backend and documentation. The React Native generator already created a separate repository inside `MoneyLensMobile`, so we must preserve its existing history and uncommitted work before setting up the root repository. The learner ran `git log --oneline -3` inside `MoneyLensMobile` and reported one initial commit (`27aafd2`). The learner moved `MoneyLensMobile/.git` to `~/Desktop/money-lens-git-backup/mobile-git`. The backup and original commit were verified; the app files stayed in place. The root repository was later initialized and the learner reports pushing it. Read-only inspection found root commit `3fe5d1c`, with local `main` matching the locally stored `origin/main` reference; the remote was not freshly queried. The root history starts separately from the backup.
 
 We plan three environments: **development** for building, **staging** for testing and **production** for real users. Each should use its own backend, database and credentials. Never use real customer data for testing. Mobile app configuration is visible in the app bundle, so secrets stay on the backend in a secure secret store. Local `.env` files should be ignored; a committed `.env.example` contains placeholders only.
 
 The learner created a root `.gitignore`; its contents were inspected. A `.gitignore` prevents matching untracked files from being added accidentally. It does not protect files already tracked or remove secrets already committed. The mobile repository also has its own `.gitignore`, including an exception for `debug.keystore`; review that exception during the repository migration. While the mobile repository remains separate, its parent ignore file is outside that repository and does not govern it. Once the root repository contains the app normally, both ignore files apply and the more specific file can override the root. Before any public push, inspect the staged file list and scan for secrets; if a real secret was committed, revoke or rotate it and address history before publishing.
+
+## Step 10 — One Git repository
+
+**Goal:** Track the app and documentation together, with room for the backend later.
+
+The learner created a root `.gitignore`, backed up the generated mobile app’s `.git` metadata outside the project, initialized Git at `money-lens`, committed and reported pushing it. `git status --short --branch` showed local `main` matched its last known `origin/main`. A tracked `MoneyLensMobile/android/app/debug.keystore` was found; inspect its role before changing or publishing signing configuration. A debug key must never be treated as a production signing key. Filename checks are not a complete secret scan.
+
+**Next:** Review the debug signing setup and build the app navigation in small hands-on steps. Development, staging and production remain planned, not configured.
+
+## Step 11 — Install navigation libraries
+
+**Goal:** Prepare the app to move between screens.
+
+From `MoneyLensMobile`, the learner ran:
+
+```bash
+npm install @react-navigation/native @react-navigation/native-stack react-native-screens
+```
+
+React Navigation manages screen changes, native stack provides a stack of screens, and React Native Screens connects them to native screen behavior. Safe area support was already installed.
+
+**Result:** The learner reported installation success. The packages were verified in `package.json`; navigation is not configured yet. Installing changed `package.json` and `package-lock.json`.
+
+**Next:** Configure the Android activity, then create the navigator and Home screen.
+
+## Step 12 — Configure Android screen restoration
+
+The learner added the `Bundle` and `RNScreensFragmentFactory` imports and set `supportFragmentManager.fragmentFactory` in `onCreate` in [`MainActivity.kt`](../MoneyLensMobile/android/app/src/main/java/com/moneylensmobile/MainActivity.kt). This helps native navigation restore screens when Android recreates the activity.
+
+**Result:** The file was inspected; a native rebuild has not yet verified it. **Next:** Configure Android Back behavior, then create navigation.
+
+## Step 13 — Configure Android Back
+
+The learner added `android:enableOnBackInvokedCallback="false"` to the `<application>` tag in `android/app/src/main/AndroidManifest.xml`, following React Navigation's setup guidance. The file change was inspected; a native rebuild is still pending.
+
+**Next:** Add a navigator and an empty Home screen, then rebuild the Android app.
+
+## Step 14 — Connect Welcome to Home
+
+With the navigation libraries and Android setup from steps 11–13 in place, [App.tsx](../MoneyLensMobile/App.tsx) renders the [typed navigator](../MoneyLensMobile/src/navigation/AppNavigator.tsx). [WelcomeScreen](../MoneyLensMobile/src/screens/welcome/WelcomeScreen.tsx) calls `onSkip`. The navigator uses `navigation.replace('Home')` so Back should skip Welcome. [HomeScreen](../MoneyLensMobile/src/screens/home/HomeScreen.tsx) is a placeholder while authentication is deferred.
+
+Jest initially failed on an unexpected `export`. The [Jest configuration](../MoneyLensMobile/jest.config.js) now lets Jest transform navigation dependencies. From `MoneyLensMobile`, `npm test -- --runInBand --watchman=false` runs the render test. The test passed with the local Jest binary. Rebuild Android and check Skip setup and Back on the emulator to verify the transition.
 
 ## Lesson template
 
