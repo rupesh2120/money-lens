@@ -1,6 +1,6 @@
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {HomeScreen} from '../screens/home/HomeScreen';
+import {MainTabs} from './MainTabs';
 import {WelcomeScreen} from '../screens/welcome/WelcomeScreen';
 
 type RootStackParamList = {
@@ -20,7 +20,7 @@ export function AppNavigator() {
           )}
         </Stack.Screen>
 
-        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Home" component={MainTabs} />
       </Stack.Navigator>
     </NavigationContainer>
   );

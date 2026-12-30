@@ -270,6 +270,36 @@ With the navigation libraries and Android setup from steps 11–13 in place, [Ap
 
 Jest initially failed on an unexpected `export`. The [Jest configuration](../MoneyLensMobile/jest.config.js) now lets Jest transform navigation dependencies. From `MoneyLensMobile`, `npm test -- --runInBand --watchman=false` runs the render test. The test passed with the local Jest binary. Rebuild Android and check Skip setup and Back on the emulator to verify the transition.
 
+## Git — Save the navigation step
+
+The learner staged the navigation and documentation changes, committed them as `Add welcome and home navigation`, and reported pushing them. Local Git showed commit `1d0b2a7` and matched its last known `origin/main`; the remote was not freshly queried.
+
+**Android check:** The learner later reported that the rebuilt app and navigation work on the emulator. Android Back behavior was not separately confirmed. A focused automated transition test remains to be added.
+
+**Next:** Add bottom tabs for the main app areas.
+
+## Step — Install bottom-tab navigation
+
+The learner ran `npm install @react-navigation/bottom-tabs` in `MoneyLensMobile`. This updates `package.json` (the dependency list) and `package-lock.json` (the exact resolved dependency versions). Both should be committed together.
+
+**Result:** `@react-navigation/bottom-tabs` is present in the package files; the five tabs are not yet implemented. The learner reported VS Code's duplicate Source Control display was fixed after a window reload. One terminal screenshot showed Node 20, so use `nvm use 24` before running development commands. **Next:** Create a tab navigator and placeholder screens.
+
+## Step — Add the main navigation tabs
+
+The learner created `src/navigation/MainTabs.tsx` and `src/components/PlaceholderScreen.tsx`, then changed `AppNavigator.tsx` to open the tab navigator after Welcome. The navigator lists Home, Wealth, Money, Planning and Profile. A reusable placeholder accepts a `title` prop for screens not built yet.
+
+**Check:** The learner reported that all five tabs work; the navigation files were inspected. Icons and real functionality for the four placeholder screens remain future work.
+
+**Next:** Build a clear Home empty state without inventing financial data.
+
+## Step — Home empty-state card
+
+The learner created [`EmptyStateCard.tsx`](../MoneyLensMobile/src/components/EmptyStateCard.tsx) and used it in [`HomeScreen.tsx`](../MoneyLensMobile/src/screens/home/HomeScreen.tsx). The reusable component receives its title and description as props, so other screens can use the same card with different text.
+
+**Result:** Learner reported completion and both files were inspected. Emulator appearance was not independently checked. The previous `message` style remains unused and can be removed during later cleanup.
+
+**Next:** Add an asset screen and connect Home to it; no real saving exists yet.
+
 ## Lesson template
 
 Copy this template for each completed step:

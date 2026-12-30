@@ -6,7 +6,7 @@ This is the progress log for our hands-on learning project. Update it after each
 
 ## Current position
 
-The mobile prototype opens on Welcome. **Skip setup** replaces Welcome with a placeholder Home screen. The learner confirmed the earlier starter build on the emulator. The navigation changes still need an Android rebuild and device check.
+The mobile prototype opens on Welcome. **Skip setup** replaces Welcome with a placeholder Home screen. The learner reports that the Android rebuild and Welcome-to-Home navigation work on the emulator. Android Back behavior was not separately described.
 
 ## Progress
 
@@ -31,7 +31,7 @@ The learner chose one repository containing `MoneyLensMobile`, a future backend 
 
 ## Next suggested step
 
-Rebuild the Android app, tap **Skip setup**, and confirm Home appears. Press Android Back and verify that Welcome stays off the stack. Add a test for this transition.
+The learner implemented the Home empty-state card. Next, build an Add Asset screen and connect an action to it; this will involve navigation as well as UI. Wealth, Money, Planning and Profile remain placeholders. A focused automated test for the Welcome-to-Home transition remains to be added.
 
 Review the tracked Android `debug.keystore` separately. Keep production signing keys separate from development keys.
 
@@ -44,6 +44,13 @@ Review the tracked Android `debug.keystore` separately. Keep production signing 
 | Date not recorded | Configured Android Back setting | Learner added `android:enableOnBackInvokedCallback="false"`; verified in manifest. Rebuild pending. | Create Home screen and navigator. |
 | Date not recorded | Configured Android activity | Learner added `RNScreensFragmentFactory` to `MainActivity.kt`; verified read-only. A rebuild has not yet verified the change. | Configure Android Back behavior, then build navigation. |
 | Date not recorded | Installed React Navigation | Learner reported success; verified `package.json` lists navigation core 7.5.5, native stack 7.22.0 and screens 4.31.0. Native configuration and app navigation remain pending. | Configure Android `MainActivity.kt`. |
+| Date not recorded | Added Home empty-state card | Learner reports completion; inspected `EmptyStateCard.tsx` and its use in `HomeScreen.tsx`. Emulator appearance not independently checked. | Build the Add Asset screen and its navigation. |
+| Date not recorded | Paused Home empty state | Learner requested an explanation of the existing navigation and props before continuing. `EmptyStateCard.tsx` is not present. | Resume Home empty state when requested. |
+| Date not recorded | Added five bottom tabs | Learner reports all tabs work; `MainTabs.tsx` and placeholder component verified read-only. Four tabs are placeholders and icons are not yet implemented. | Build the Home empty state. |
+| Date not recorded | Refreshed VS Code Source Control | Learner reports duplicate repository display is fixed after reload. Earlier screenshot showed Node 20 in one terminal; switching that terminal to Node 24 has not been confirmed. | Use `nvm use 24` before development commands. |
+| Date not recorded | Installed bottom tabs | Learner reports installation; `package.json` and lockfile changes verified. The tabs have not been implemented. | Create the tab navigator and placeholder screens. |
+| Date not recorded | Tested navigation on Android | Learner reports the rebuilt app and Welcome-to-Home flow are working on the emulator; Back behavior was not separately described. | Add bottom tabs; add a navigation transition test. |
+| Date not recorded | Committed navigation changes | Learner reports pushing commit `1d0b2a7`; local `main` matches its locally stored `origin/main` reference, with no fresh network check. | Rebuild and test navigation on Android. |
 | Date not recorded | Created and pushed root repository | Learner reports pushing; local `main` has commit `3fe5d1c` and matches the locally stored `origin/main` reference. No fresh network check was performed. The tracked Android debug keystore needs review; filename checks do not prove the repository is secret-free. | Review debug signing key and start navigation. |
 | Date not recorded | Backed up nested mobile Git metadata | Verified the backup directory and initial commit `27aafd2`; no `.git` remains in the mobile app and root Git is not initialized. | Initialize the root repository and review ignore rules before staging. |
 | Date not recorded | Checked mobile Git history | Learner reports `27aafd2 Initial commit`; uncommitted mobile work was previously verified. | Preserve the nested Git metadata before root initialization. |

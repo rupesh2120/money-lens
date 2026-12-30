@@ -1,19 +1,24 @@
-import {StyleSheet, Text, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {colors} from '../../theme/colors';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from '../../theme/colors';
+
+import { EmptyStateCard } from '../../components/EmptyStateCard';
 
 export function HomeScreen() {
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Text accessibilityRole="header" style={styles.title}>
           Home
         </Text>
 
-        <Text style={styles.message}>
-          Your financial overview will appear here.
-        </Text>
-      </View>
+        <View style={styles.emptyState}>
+          <EmptyStateCard
+            title="Start with one asset or debt"
+            description="Your financial overview will appear here when you add your first record."
+          />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -31,9 +36,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
   },
-  message: {
-    color: colors.textMuted,
-    fontSize: 16,
-    marginTop: 12,
+  emptyState: {
+    marginTop: 24,
   },
 });
