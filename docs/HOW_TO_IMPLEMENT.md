@@ -1,0 +1,254 @@
+# Money Lens — How to Implement
+
+This is our practical learning guide for building a mobile app and its backend. We will add one short lesson **after each step is actually completed**, using the real commands, file paths and results from this project. It is intended to be readable by a beginner and useful for teaching someone else.
+
+**Current stage:** The learner created the React Native starter app, built it and confirmed the starter screen appears on the Android emulator.
+
+## How we will learn
+
+1. Choose one small task, such as checking tools, creating a screen or adding a backend route.
+2. Understand what it is for in a few simple sentences.
+3. The agent provides the exact command or code and tells you where to put it. **You type or paste it and run it yourself.**
+4. Check the result together. Share an error if something does not work; do not continue on an assumption.
+5. Record the verified step here and update [project status](PROJECT_STATUS.md).
+
+We will explain important concepts, such as a Redux store or an API request, without describing every small component property. Examples must use fictional data and must not contain passwords, API keys, PAN or real financial records.
+
+## Our planned path
+
+These are topics to learn, **not completed instructions or proof that a feature exists**. We can adjust their order as we learn.
+
+| Stage | What we will learn | Status |
+|---|---|---|
+| 1. Check the tools | Check Node.js, Android Studio, Android SDK, Java and an emulator or device. | Done for the successful local build |
+| 2. Create the mobile app | Initialize React Native with the Community CLI and TypeScript; run the starter app on Android. | Starter screen confirmed on emulator |
+| 3. Learn the app structure | Understand components, styles and the Android project folder. Build one small screen. | First welcome screen completed |
+| 4. Navigate between screens | Set up React Navigation and move between simple screens. | Not started |
+| 5. Share app state | Install Redux Toolkit and React Redux, create a store with `configureStore`, connect the provider and use a small slice. | Not started |
+| 6. Create the backend | Set up Node.js, TypeScript and Fastify; create and test a simple route. | Not started |
+| 7. Connect MongoDB | Set up a suitable development database, connect with the MongoDB Node.js driver and handle errors safely. | Not started |
+| 8. Connect app and backend | Use RTK Query to call the API, show loading/error states and refresh saved data. | Not started |
+| 9. Build features gradually | Add authentication, manual assets, cash flow, goals, reminders and imports in small verified steps. | Not started |
+| 10. Test and prepare releases | Practice calculation tests, privacy checks, backups and Android builds. | Not started |
+
+**Important:** The app can be built without Expo. Android Studio is a development tool for Android; React Native is the app framework. The backend runs separately, and MongoDB stores data. See [system design](SYSTEM_DESIGN.md).
+
+## Step 1 — Prepare the tools
+
+**Goal:** Get the tools needed to build and run an Android app.
+
+- **Node.js** runs JavaScript tools. We used `nvm` to install and select Node 24, keeping the older Node 20 available.
+- **Java (JDK 17)** helps the Android build tools run. Corretto 17 was already installed.
+- **Android Studio** provides the Android SDK and an emulator—a virtual Android phone. We installed Android SDK Build-Tools 36.0.0 and command-line tools. The generated project also asks for SDK/Build-Tools 37; the successful build is the evidence it worked in this environment.
+
+The learner ran these commands in the VS Code terminal to check and select the tools:
+
+```bash
+node --version
+java -version
+/usr/libexec/java_home -V
+nvm install 24
+nvm use 24
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+java -version
+```
+
+**Result:** The learner reported Node 24 and Java 17.0.12. The Java and Android path exports apply to the current terminal session; a new terminal may need them again.
+
+## Step 2 — Create the app
+
+**Goal:** Generate a React Native starter app while keeping our planning documents.
+
+In the VS Code terminal, we ran:
+
+```bash
+cd ~/Desktop/money-lens
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools"
+npx @react-native-community/cli@latest init MoneyLensMobile
+```
+
+This created `MoneyLensMobile/`. Its `App.tsx` contains the starter screen, `android/` contains Android build files, and `package.json` lists the app's tools and commands. The starter uses React Native 0.89.1. We inspected the generated files and dependencies.
+
+## Step 3 — Run the app on Android
+
+**Goal:** See the starter app on the virtual phone.
+
+We opened an Android emulator, then used two VS Code terminals:
+
+**Terminal 1 — Metro:** Metro prepares and serves the JavaScript code while we develop.
+
+```bash
+cd ~/Desktop/money-lens/MoneyLensMobile
+npm start
+```
+
+**Terminal 2 — Android build:** This builds and installs the app on the emulator.
+
+```bash
+cd ~/Desktop/money-lens/MoneyLensMobile
+npm run android
+```
+
+Leave Metro running while using the development app. A new terminal may need `nvm use 24`, Java 17 and the Android environment variables selected again.
+
+**What happens behind the scenes:** The command starts the project's Gradle wrapper (`android/gradlew`). Gradle uses the Android project and SDK to build a debug app and install it on the emulator. The debug APK was found in `android/app/build/outputs/apk/debug/`.
+
+**Trouble we encountered:** Gradle's first download timed out. We changed `networkTimeout` from `10000` to `60000` in `android/gradle/wrapper/gradle-wrapper.properties`. A further attempt still timed out; after trying Android Studio sync, Gradle 9.4.1 was present in the cache. Android Studio Iguana sync showed a separate tooling error, but the later VS Code build succeeded. We cannot say exactly why the download finally succeeded.
+
+**Result:** The learner reported `BUILD SUCCESSFUL` and confirmed the starter screen is visible on the emulator. A separate Android Studio build was not needed.
+
+## Step 4 — Create the Money Lens placeholder screen
+
+**Goal:** Replace the default React Native starter screen with our first simple Money Lens screen.
+
+**Where:** Open `money-lens/MoneyLensMobile/App.tsx` in VS Code. We **replaced all of its contents** with the following code and saved the file:
+
+```tsx
+import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
+
+function App() {
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.screen}>
+        <View style={styles.content}>
+          <Text style={styles.title}>Money Lens</Text>
+          <Text style={styles.subtitle}>
+            Your financial life, made simple.
+          </Text>
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#F7F8FA',
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  title: {
+    color: '#172435',
+    fontSize: 32,
+    fontWeight: '700',
+  },
+  subtitle: {
+    color: '#5D6B7A',
+    fontSize: 16,
+    marginTop: 8,
+  },
+});
+
+export default App;
+```
+
+**What this does:**
+
+- `App` is a component—a function that describes what should appear on the screen.
+- `SafeAreaProvider` and `SafeAreaView` keep the content within the phone's safe display area.
+- `View` groups the content; `Text` displays the app name and subtitle.
+- `StyleSheet.create` defines the light background, text colors and spacing.
+- `export default App` makes this component available as the app's main screen.
+
+**How we checked:** Metro was running and the Android emulator was open. After saving `App.tsx`, the screen refreshed. The learner confirmed they could see **Money Lens** and “Your financial life, made simple.” The file was also inspected read-only.
+
+This is a **placeholder**, not the finished Stitch design. We will use the Stitch reference for later visual work when it is accessible.
+
+**Next:** Review the Stitch welcome/login design before adding further visual details.
+
+## Step 5 — Explain optional connections
+
+**Goal:** Give users accurate expectations about manual entry and future connections.
+
+The learner updated [`App.tsx`](../MoneyLensMobile/App.tsx) with a `privacyNote` below the welcome text. It says users can add investments manually and that planned optional connections may require PAN and permission. A `privacyNote` style controls its color and spacing.
+
+**Result:** The change was verified in the file. Its appearance on the emulator has not been independently checked. No connection or sign-in feature was added.
+
+**Next:** Add a simple Mobile/Email selector as a first step towards the Stitch sign-in design.
+
+## Step 6 — Select Mobile or Email
+
+**Goal:** Let the user choose a sign-in method on the welcome screen.
+
+The learner added `useState` to [`App.tsx`](../MoneyLensMobile/App.tsx), starting with `mobile`. Two `Pressable` tabs call `setSignInMethod` when tapped. The selected tab gets a white background, and accessibility state identifies which tab is selected. `useState` keeps track of the choice while the screen is open.
+
+**Check:** Tap Mobile and Email; the selected background should move. The learner reported completion, and the code was inspected. Emulator behavior was not independently checked. This is a UI selector, not authentication.
+
+**Next:** Add a field for the selected method.
+
+## Step 7 — Add a mobile or email field
+
+**Goal:** Show the right input for the selected sign-in method.
+
+The learner added `TextInput` and two pieces of state in [`App.tsx`](../MoneyLensMobile/App.tsx). The label, placeholder, keyboard and displayed value change with the selected tab. Separate state keeps the mobile number and email address when switching tabs. No data is sent or saved to a server.
+
+**Check:** Enter a value in each tab and switch back. The learner reported completion; the code was inspected read-only, but the emulator behavior was not independently checked.
+
+**Next:** Add a disabled Continue button until real sign-in is connected.
+
+## Step 8 — Add the Continue button
+
+**Goal:** Show the next sign-in action while making clear it is not ready yet.
+
+The learner added a disabled `Pressable` button and a “Sign-in is coming soon” message in [`App.tsx`](../MoneyLensMobile/App.tsx). A disabled button cannot be pressed; it does not pretend authentication is implemented.
+
+**Result:** The learner reported completion and the code was inspected. Runtime appearance was not independently checked.
+
+**Next:** Move the screen into its own file, then extract reusable components and shared styles in small steps.
+
+## Step 9 — Organize the welcome screen
+
+**Goal:** Keep the app easier to understand and extend by giving each part a clear job. At the learner's request, the agent made this refactor.
+
+- [`App.tsx`](../MoneyLensMobile/App.tsx) is the entry point. It provides the safe area and displays the welcome screen.
+- [`WelcomeScreen.tsx`](../MoneyLensMobile/src/screens/welcome/WelcomeScreen.tsx) arranges the brand, heading, form and privacy message.
+- [`SignInForm.tsx`](../MoneyLensMobile/src/screens/welcome/SignInForm.tsx) contains the Mobile/Email selection and the separate input values. `useState` remembers the selected tab and the text while the screen is open.
+- [`PrimaryButton.tsx`](../MoneyLensMobile/src/components/PrimaryButton.tsx) is a reusable button. The screen disables it until real authentication is added.
+- [`colors.ts`](../MoneyLensMobile/src/theme/colors.ts) keeps shared colors in one place. The `.env` setup will wait until the app needs configuration; mobile app bundles cannot safely hold secrets.
+- `tsconfig.json` excludes generated build folders so TypeScript checks our source instead of generated dependency copies.
+
+**Checks:** `tsc --noEmit`, app-source ESLint and the existing Jest render test passed. The first Jest attempt could not start Watchman in the sandbox, so it was rerun with `--watchman=false`. The full lint command reported warnings from generated iOS build files; the app-source lint check passed. The screen still needs a visual check on the emulator.
+
+**Important:** Mobile/email inputs are a UI prototype. Continue is disabled, no credentials are sent, and no provider or optional investment connection is implemented. Google/Apple sign-in and Skip setup are not connected.
+
+**Next:** Verify the screen visually and decide whether Git should cover the full project or only the generated mobile app.
+
+## Planned: one repository and separate environments
+
+We chose one Git repository for the mobile app, future backend and documentation. The React Native generator already created a separate repository inside `MoneyLensMobile`, so we must preserve its existing history and uncommitted work before setting up the root repository. The learner ran `git log --oneline -3` inside `MoneyLensMobile` and reported one initial commit (`27aafd2`). The learner moved `MoneyLensMobile/.git` to `~/Desktop/money-lens-git-backup/mobile-git`. The backup and original commit were verified; the app files stayed in place. The root repository has **not yet been initialized**, and its future history will start separately.
+
+We plan three environments: **development** for building, **staging** for testing and **production** for real users. Each should use its own backend, database and credentials. Never use real customer data for testing. Mobile app configuration is visible in the app bundle, so secrets stay on the backend in a secure secret store. Local `.env` files should be ignored; a committed `.env.example` contains placeholders only.
+
+The learner created a root `.gitignore`; its contents were inspected. A `.gitignore` prevents matching untracked files from being added accidentally. It does not protect files already tracked or remove secrets already committed. The mobile repository also has its own `.gitignore`, including an exception for `debug.keystore`; review that exception during the repository migration. While the mobile repository remains separate, its parent ignore file is outside that repository and does not govern it. Once the root repository contains the app normally, both ignore files apply and the more specific file can override the root. Before any public push, inspect the staged file list and scan for secrets; if a real secret was committed, revoke or rotate it and address history before publishing.
+
+## Lesson template
+
+Copy this template for each completed step:
+
+### Step N — Short title
+
+- **Goal:** What we are building or learning.
+- **Why:** Why the app needs it, in plain language.
+- **Prerequisites:** What must already work; include relevant tool versions.
+- **Files and commands:** Exact paths and commands the learner used. Describe whether a file was created or changed. For code, include the essential snippet or link to the actual project file and identify the relevant section.
+- **How to check:** The command or action and the expected result.
+- **Result:** What actually happened and how it was verified. Label a user's report if it has not been independently checked.
+- **If something goes wrong:** A short, useful troubleshooting note, based on an actual problem or a likely prerequisite.
+- **Next:** The next small step.
+
+## Key terms
+
+- **Frontend:** The screens and controls a person uses on the phone.
+- **Backend:** The program that receives requests, checks them and applies the app's rules.
+- **Database:** The place where saved records live.
+- **API:** The agreed way the frontend and backend communicate.
+- **Redux store:** Shared app memory for information that multiple screens need.
+- **RTK Query:** A Redux Toolkit tool for requesting and refreshing backend data.
+- **MongoDB collection:** A group of related saved records, such as assets or goals.
