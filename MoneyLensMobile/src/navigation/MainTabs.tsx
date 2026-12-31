@@ -5,7 +5,11 @@ import { colors } from '../theme/colors';
 
 const Tab = createBottomTabNavigator();
 
-export function MainTabs() {
+type MainTabsProps = {
+  onAddAsset: () => void;
+};
+
+export function MainTabs({ onAddAsset }: MainTabsProps) {
   return (
     <Tab.Navigator
       screenOptions={{
@@ -17,7 +21,9 @@ export function MainTabs() {
         tabBarInactiveTintColor: colors.textMuted,
       }}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Home">
+        {() => <HomeScreen onAddAsset={onAddAsset} />}
+      </Tab.Screen>
 
       <Tab.Screen name="Wealth">
         {() => <PlaceholderScreen title="Wealth" />}

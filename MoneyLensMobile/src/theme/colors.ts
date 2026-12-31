@@ -7,5 +7,7 @@ export const colors = {
   textMuted: '#5D6B7A',
   primary: '#315DCE',
   primaryDisabled: '#8A9DDA',
+  error: '#B91C1C',
+  primaryLight: '#EBF0FF',
   border: '#E2E7EE',
 } as const;

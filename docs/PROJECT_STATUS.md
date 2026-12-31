@@ -2,11 +2,11 @@
 
 This is the progress log for our hands-on learning project. Update it after each implementation step based on what the learner reports or what can be verified. **A proposed step is not completed until it has actually been done.**
 
-**Last updated:** 30 December 2026
+**Last updated:** 31 December 2026
 
 ## Current position
 
-The mobile prototype opens on Welcome. **Skip setup** replaces Welcome with a placeholder Home screen. The learner reports that the Android rebuild and Welcome-to-Home navigation work on the emulator. Android Back behavior was not separately described.
+The mobile prototype opens on Welcome. **Skip setup** leads to Home and five tabs; the learner reports the navigation works on the emulator. Home can open an Add Asset form prototype. Its fields use temporary screen state and Save is disabled; the source has been inspected but the latest form has not been independently tested on the emulator.
 
 ## Progress
 
@@ -29,11 +29,17 @@ The learner chose one repository containing `MoneyLensMobile`, a future backend 
 
 [Money Lens Stitch project](https://stitch.google.com/projects/10967063497090487293) and [welcome/login screen](https://stitch.google.com/projects/10967063497090487293?node-id=node_5708032324470033231) — use these as visual references for future UI work. The Stitch project and welcome/sign-in screen were successfully viewed after the app update. If access fails in a future session, request a screenshot or export.
 
-## Next suggested step
+## Current next step
 
-The learner implemented the Home empty-state card. Next, build an Add Asset screen and connect an action to it; this will involve navigation as well as UI. Wealth, Money, Planning and Profile remain placeholders. A focused automated test for the Welcome-to-Home transition remains to be added.
+Check the native Back button and keyboard behavior on the emulator. The form clears invested amount when Bank account is selected, accepts value dates through today in local time and limits INR to signed 64-bit paise. Save remains disabled. Authentication and secure storage are deferred.
 
-Review the tracked Android `debug.keystore` separately. Keep production signing keys separate from development keys.
+Continue in small hands-on steps under `AGENTS.md`. The Stitch Add Asset preview previously failed to load; request a screenshot if it remains unavailable. Wealth, Money, Planning and Profile are placeholders. The interaction test follows Welcome through Home to Add Asset.
+
+The learner reports completing the requested checks. TypeScript passed and the original 12 tests passed on an independent rerun; the emulator checklist was user-reported, not independently observed. Review `git status` and staged files before committing; current application and documentation changes have not been confirmed pushed. Review the tracked Android `debug.keystore` separately and keep production signing keys separate.
+
+## Git checkpoints
+
+Before switching to a substantially different feature or topic, tell the learner so they can choose whether to commit and push the current related work. The current Add Asset form changes have not been confirmed pushed.
 
 ## Activity log
 
@@ -41,9 +47,25 @@ Review the tracked Android `debug.keystore` separately. Keep production signing 
 |---|---|---|---|
 | 30 December 2026 | Connected Welcome and Home | Verified `AppNavigator` uses `replace` for Skip setup. Authentication is deferred. | Check navigation on Android. |
 | 30 December 2026 | Updated Jest configuration | The existing render test passed with the local configuration. It does not exercise Skip setup. | Add navigation coverage. |
+| 31 December 2026 | Reviewed Add Asset | Added native Back, shared form logic and interaction coverage. TypeScript, ESLint and all 29 tests passed locally. | Verify on device. |
 | Date not recorded | Configured Android Back setting | Learner added `android:enableOnBackInvokedCallback="false"`; verified in manifest. Rebuild pending. | Create Home screen and navigator. |
 | Date not recorded | Configured Android activity | Learner added `RNScreensFragmentFactory` to `MainActivity.kt`; verified read-only. A rebuild has not yet verified the change. | Configure Android Back behavior, then build navigation. |
 | Date not recorded | Installed React Navigation | Learner reported success; verified `package.json` lists navigation core 7.5.5, native stack 7.22.0 and screens 4.31.0. Native configuration and app navigation remain pending. | Configure Android `MainActivity.kt`. |
+| Date not recorded | Checked Add Asset prototype | Learner reported the requested checks complete; independently reran TypeScript and 12 tests successfully. Emulator checklist was not independently observed. | Review changes for a Git checkpoint before secure persistence work. |
+| Date not recorded | Connected name and amount validation | Learner reported completion; inspected required name/current value, optional invested amount and blur-triggered messages. UI behavior and tests were not independently verified in this step. | Test the form and its utility tests before a Git checkpoint. |
+| Date not recorded | Added INR amount checker and tests | Learner reported completion; source and 8 test cases inspected. Tests were not independently run in this step and checker is not yet connected to the form. | Connect both amount inputs to validation. |
+| Date not recorded | Connected date validation to form | Learner reported completion; source inspection confirms blur-triggered required/date messages and optional reusable input error props. Emulator behavior not independently checked. | Add amount validation. |
+| Date not recorded | Added value-date checker and tests | Learner reported all 3 tests passed; inspected validator and tests in `src/__tests__`. Not yet connected to the form. | Show a validation message in the date field. |
+| Date not recorded | Added optional input descriptions | Inspected optional `helperText` in `LabeledInput` and descriptions on the invested amount, current value and value date. No validation or saving exists. | Add date validation; keep the learner informed before changing feature areas. |
+| Date not recorded | Added value-date and manual-source UI | Source inspection confirmed date state/input and a manual-source label. Date validity and saving are not implemented. | Add helpful field descriptions. |
+| Date not recorded | Made invested amount conditional | Learner reported completion; source inspection confirms the field is hidden before selection and for bank accounts. Hidden state remains in memory; no saving exists. | Add valuation date and source. |
+| Date not recorded | Added asset type and institution UI | Learner reported completion; inspected starter asset types, selector, optional institution field, scroll view and disabled Save button. No persistence or validation; emulator behavior not independently checked. | Add type-specific behavior and validation before saving. |
+| Date not recorded | Added invested-amount input | Learner reported completion and `AddAssetScreen.tsx` was inspected; optional amount is held as text. Saving and validation remain unimplemented. | Add asset type and institution fields. |
+| Date not recorded | Added current-value input | Inspected `LabeledInput` keyboard type support and text-based `currentValue` state; UI behavior was not independently tested. | Add an optional invested-amount field. |
+| Date not recorded | Added asset name input | Learner reports completion; inspected `LabeledInput.tsx` and its use in `AddAssetScreen.tsx`. No saving is implemented; runtime behavior not independently checked. | Add current-value input. |
+| Date not recorded | Connected Home to Add Asset | Learner reports completion; verified the stack route, callback props and Home button in source. Emulator behavior not independently checked. | Add a reusable input and asset-name field. |
+| Date not recorded | Created Add Asset screen skeleton | Verified `src/screens/assets/AddAssetScreen.tsx` exists; learner reports the TypeScript check passed. The screen is not yet connected or functional. | Register its route and open it from Home. |
+| Date not recorded | Paused work | Learner requested a pause. Resume with Add Asset UI and navigation; current changes have not been confirmed pushed. | Wait for the learner to resume. |
 | Date not recorded | Added Home empty-state card | Learner reports completion; inspected `EmptyStateCard.tsx` and its use in `HomeScreen.tsx`. Emulator appearance not independently checked. | Build the Add Asset screen and its navigation. |
 | Date not recorded | Paused Home empty state | Learner requested an explanation of the existing navigation and props before continuing. `EmptyStateCard.tsx` is not present. | Resume Home empty state when requested. |
 | Date not recorded | Added five bottom tabs | Learner reports all tabs work; `MainTabs.tsx` and placeholder component verified read-only. Four tabs are placeholders and icons are not yet implemented. | Build the Home empty state. |

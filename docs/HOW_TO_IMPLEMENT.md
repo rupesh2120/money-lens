@@ -282,7 +282,7 @@ The learner staged the navigation and documentation changes, committed them as `
 
 The learner ran `npm install @react-navigation/bottom-tabs` in `MoneyLensMobile`. This updates `package.json` (the dependency list) and `package-lock.json` (the exact resolved dependency versions). Both should be committed together.
 
-**Result:** `@react-navigation/bottom-tabs` is present in the package files; the five tabs are not yet implemented. The learner reported VS Code's duplicate Source Control display was fixed after a window reload. One terminal screenshot showed Node 20, so use `nvm use 24` before running development commands. **Next:** Create a tab navigator and placeholder screens.
+**Result at that step:** `@react-navigation/bottom-tabs` was present in the package files. The five tabs were implemented in the following step. The learner reported VS Code's duplicate Source Control display was fixed after a window reload. One terminal screenshot showed Node 20, so use `nvm use 24` before running development commands. **Next:** Create a tab navigator and placeholder screens.
 
 ## Step — Add the main navigation tabs
 
@@ -298,7 +298,128 @@ The learner created [`EmptyStateCard.tsx`](../MoneyLensMobile/src/components/Emp
 
 **Result:** Learner reported completion and both files were inspected. Emulator appearance was not independently checked. The previous `message` style remains unused and can be removed during later cleanup.
 
-**Next:** Add an asset screen and connect Home to it; no real saving exists yet.
+**Resume after the pause:** Add an asset screen and connect Home to it, in small hands-on steps. No real saving exists yet.
+
+## Step — Create the Add Asset screen
+
+**Goal:** Give the upcoming manual asset feature its own screen file.
+
+The learner created [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx) with a heading and description. It uses the shared colors and a safe area. The learner reports `npx tsc --noEmit` passed; the source file was inspected read-only.
+
+The screen is a skeleton: it does not yet have a form, save data, or appear in navigation. **Next:** Register it in the stack and open it from Home.
+
+## Step — Navigate from Home to Add Asset
+
+**Goal:** Open the Add Asset screen when the user taps a button on Home.
+
+The learner registered the `AddAsset` route in [`AppNavigator.tsx`](../MoneyLensMobile/src/navigation/AppNavigator.tsx), passed an `onAddAsset` function through [`MainTabs.tsx`](../MoneyLensMobile/src/navigation/MainTabs.tsx), and used it on the reusable button in [`HomeScreen.tsx`](../MoneyLensMobile/src/screens/home/HomeScreen.tsx).
+
+The function is passed **down** through props:
+
+```text
+AppNavigator → MainTabs → HomeScreen → button
+```
+
+When the button is tapped, the function runs and asks the stack navigator to open `AddAsset`. Passing it down keeps Home and the reusable button from needing to know the stack’s details. Android Back should return to Home.
+
+**Result:** The learner reported completion and the route, props and button were inspected. Emulator behavior was not independently verified. **Next:** Add a reusable text field and use it for the asset name. No asset is saved yet.
+
+## Step — Add a reusable labeled input
+
+The learner created [`LabeledInput.tsx`](../MoneyLensMobile/src/components/LabeledInput.tsx) and used it on [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx). The screen keeps `assetName` in React state and passes its value and `setAssetName` callback to the input. When text changes, the callback updates the screen state.
+
+**Result:** Learner reported completion and both source files were inspected. The value stays in temporary screen memory; there is no database save yet. **Next:** Add a current-value field without using floating-point money calculations.
+
+## Step — Add a current-value input
+
+The learner extended [`LabeledInput.tsx`](../MoneyLensMobile/src/components/LabeledInput.tsx) with an optional `keyboardType` prop, then added a `currentValue` state and a decimal-keyboard field to [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx). The amount stays as text for now; no validation, calculation or saving is implemented.
+
+**Result:** The source changes were inspected. Emulator keyboard behavior was not independently checked. **Next:** Add an optional invested-amount field using the same reusable input.
+
+## Step — Add an invested-amount field
+
+The learner reused `LabeledInput` in [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx) for an optional invested amount. `investedAmount` is kept in React state as text, separate from `currentValue`. This does not calculate a return or save data.
+
+**Result:** Learner reported completion and the source was inspected. **Next:** Add an asset-type choice and optional institution field; leave saving disabled until persistence exists.
+
+## Step — Choose an asset type and enter an institution
+
+**Goal:** Let the user choose what kind of asset they are describing and enter an optional institution, while keeping the form easy to extend.
+
+- [`assetTypes.ts`](../MoneyLensMobile/src/constants/assetTypes.ts) holds a short starter list and the `AssetType` type. More asset types from the PRD still need to be added.
+- [`AssetTypeSelector.tsx`](../MoneyLensMobile/src/screens/assets/AssetTypeSelector.tsx) turns that list into selectable buttons. It receives the selected value and an `onSelect` callback as props.
+- [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx) holds the selected type and institution in `useState`. When a type is tapped, the selector calls `onSelect`, which updates the screen’s state. A `ScrollView` lets the longer form scroll.
+- The institution uses the reusable [`LabeledInput`](../MoneyLensMobile/src/components/LabeledInput.tsx). The existing `PrimaryButton` is disabled and explains that saving is not available yet.
+
+**Flow:** `assetTypes.ts → AssetTypeSelector → onSelect → AddAssetScreen state`. The arrow shows how the choices and selection reach the screen.
+
+**Check:** The learner reported completion and the files were inspected. Emulator behavior was not independently verified. The form is a prototype: its values are temporary, the amount fields are text, and validation, type-specific fields, valuation date/source and saving are still to be built.
+
+**Next:** Make fields relevant to the selected asset type and add clear validation before enabling Save. Keep real financial data out of the app until secure authentication and persistence are ready.
+
+## Step — Show fields for the selected asset type
+
+In [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx), the learner wrapped the invested-amount input in `assetType !== null && assetType !== 'Bank account'`. React shows it only after choosing a type other than Bank account.
+
+**Result:** Learner reported completion; source was inspected. Hidden text remains in memory if the user changes types. Before implementing saving, ensure irrelevant hidden values are not submitted. **Next:** Capture the date and manual source of the entered value.
+
+## Step — Record a value date and source
+
+The learner added `valuationDate` state and a Value date input in [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx), plus the text “Source: Manually entered.” The date tells users when the value applies, not necessarily when the asset was purchased.
+
+**Result:** The code was inspected. The date is still text; validation and saving are not implemented. **Next:** Explain potentially confusing fields with optional helper text.
+
+## Step — Add helpful descriptions to form fields
+
+The learner added an optional `helperText` prop to [`LabeledInput.tsx`](../MoneyLensMobile/src/components/LabeledInput.tsx), then used it to explain invested amount, current value and value date on the Add Asset screen. The input displays a short description only when the prop is provided.
+
+**Result:** The updated source was inspected. The date is still unvalidated and nothing is saved. **Next:** Add date validation within the same Add Asset feature.
+
+Before changing to a substantially different feature, tell the learner so they can choose whether to commit and push the related work first.
+
+## Step — Check whether a value date is real
+
+The learner created [`isValidValuationDate.ts`](../MoneyLensMobile/src/utils/isValidValuationDate.ts), which checks the `YYYY-MM-DD` format, the number of days in each month and leap years. The tests are in [`src/__tests__/valuationDate.test.ts`](../MoneyLensMobile/src/__tests__/valuationDate.test.ts).
+
+Run the tests from `MoneyLensMobile` with:
+
+```bash
+npm test -- --runInBand --watchman=false src/__tests__/valuationDate.test.ts
+```
+
+**Result:** The learner reported all three tests passed; the validator and test source were inspected. The checker is not connected to the form yet. **Next:** Show a helpful message after leaving an invalid date field.
+
+## Step — Show date validation in the form
+
+The learner added optional `onBlur` and `errorText` props to [`LabeledInput.tsx`](../MoneyLensMobile/src/components/LabeledInput.tsx). In [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx), `dateTouched` becomes true after leaving the field; the form then checks the date and passes a helpful error to the input.
+
+**Result:** The learner reported completion and the code was inspected. Emulator behavior was not independently verified. Saving remains disabled. **Next:** Validate money input as text.
+
+## Step — Check the format of rupee amounts
+
+The learner created [`isValidInrAmount.ts`](../MoneyLensMobile/src/utils/isValidInrAmount.ts) and [`inrAmount.test.ts`](../MoneyLensMobile/src/__tests__/inrAmount.test.ts). The checker accepts digits with an optional decimal point and one or two decimal places, including zero. It rejects blank input, negative signs, currency symbols, commas and extra decimal places. Amounts stay as text; this is format validation, not a money calculation or storage method.
+
+**Check:** From `MoneyLensMobile`, run `npm test -- --runInBand --watchman=false src/__tests__/inrAmount.test.ts`. The learner reported completion and the source was inspected; the tests were not independently rerun. **Next:** Connect this checker to both amount fields, accounting for the invested amount being optional and hidden for bank accounts.
+
+## Step — Validate the name and amounts in the form
+
+The learner connected `isValidInrAmount` to the current-value and optional invested-amount fields in [`AddAssetScreen.tsx`](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx). Separate `useState` flags track whether each field was left; an empty asset name and invalid amounts then show messages through the reusable input. A blank invested amount is allowed. No amount is converted to a floating-point number.
+
+**Result:** The learner reported completion and the source was inspected; UI behavior was not independently verified. Save is still disabled. **Next:** Run the checks and test the form; then take a Git checkpoint before starting a substantially different area. Form-level validation, asset-type coverage, secure persistence and backend authentication remain future work.
+
+## Step — Check the Add Asset prototype
+
+The learner reported completing the form checks. The agent independently reran `tsc --noEmit` and `npm test -- --runInBand --watchman=false` from `MoneyLensMobile`: TypeScript passed and all 12 existing tests passed across three suites. The emulator checklist was not independently observed. These tests cover date and amount utilities and app rendering; they do not prove secure saving or every screen interaction.
+
+**Next:** Review and commit the related form changes as a checkpoint before beginning secure persistence and backend work. Save is still disabled; authentication, a backend and MongoDB have not been implemented.
+
+## Step — Validate Add Asset and test navigation
+
+The [stack](../MoneyLensMobile/src/navigation/AppNavigator.tsx) uses MainTabs as the parent of Home to avoid duplicate route names. Add Asset uses the native header for Back. The [form hook](../MoneyLensMobile/src/screens/assets/useAssetForm.ts) keeps input state and validation together and clears the invested amount and its error when switching to Bank account.
+
+Compare decimal strings at two fractional digits to avoid rounding near the signed 64-bit paise limit. Compare value dates with the local calendar day to avoid UTC date shifts.
+
+From `MoneyLensMobile`, run `npm test -- --runInBand --watchman=false`. All 29 tests passed, including the [interaction test](../MoneyLensMobile/src/__tests__/addAsset.test.tsx). Check the native header and keyboard separately on an emulator.
 
 ## Lesson template
 

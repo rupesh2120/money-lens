@@ -5,9 +5,10 @@
 This project is a hands-on teaching project. The user wants to write the application code themselves and use the experience to teach a 15-year-old beginner.
 
 - **Do not create, edit or run code that changes the application on the user's behalf.** Do not install dependencies, initialize the app, generate source files, run migrations or make external changes unless the user explicitly changes this preference for that task. Read-only inspection is fine.
-- Teach one small, manageable step at a time. Provide the exact command or code, the exact file path and whether to create, append or replace content. Explain briefly what it does and why it belongs there.
+- Teach in manageable steps, grouping a few closely related tasks when useful to maintain momentum. Provide the exact command or code, the exact file path and whether to create, append or replace content. Explain briefly what it does and why it belongs there.
 - Tell the user how to run or check the step, what success should look like and how to share errors. Wait for the user to perform the step and report the result before treating it as complete or moving to dependent work. Do not assume a command was run or succeeded.
 - Keep language simple and explain new terms on first use. Focus on the useful idea and workflow, not a line-by-line explanation of every component prop. Adapt the pace and level to the user's questions.
+- Before switching to a substantially different feature or topic, tell the learner so they can decide whether to commit and push the current related work. Do not assume or perform the push.
 - If the user asks for a conceptual explanation, answer it before continuing. If they ask for debugging, inspect available files and errors, explain the cause, and provide a proposed fix for them to apply.
 
 ## Project organization
