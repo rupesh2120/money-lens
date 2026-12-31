@@ -16,14 +16,14 @@ The mobile prototype opens on Welcome. **Skip setup** leads to Home and five tab
 | Design | Planning documented | [System](SYSTEM_DESIGN.md), [API](API_DESIGN.md), [database](DB_DESIGN.md) and [Stitch prompt](STITCH_UI_UX_PROMPT.md) are proposals. |
 | Mobile app | Navigation implemented | React Native 0.89.1 with TypeScript and a typed native stack. The Jest render test passes. Redux is pending. |
 | Backend | Local starter running | Express health endpoint present; learner reports the switch works. Source and dependencies inspected; the Express response and compiled build were not independently checked. |
-| Database | Not started | MongoDB and its Node.js driver are planned; no database connection has been verified. |
+| Database | Not started | Learner reports a working local Mongoose connection to Atlas; source and ignored .env path inspected, but connection and database identity were not independently verified. |
 | Authentication | Deferred | Sign-in is disabled. Skip setup is available for prototype testing. Implement authentication and server-side access controls before exposing real financial data. |
 | Deployment | Planned | No deployment is configured. |
 | Investment discovery | Planned; provider approval needed | The intended connect flow is documented; no integration or access has been verified. Manual entry remains part of the MVP. |
 
 ## Repository and environments
 
-The learner chose one repository containing `MoneyLensMobile`, a future backend and `docs`. A single root Git repository is initialized and the user reports pushing it to GitHub; local `main` matches the last locally known `origin/main`. The former nested mobile Git metadata is preserved in `~/Desktop/money-lens-git-backup/mobile-git`. Separate development, staging and production environments are planned; none is configured yet. Do not commit real secrets, private keys or personal financial data.
+The learner chose one repository containing `MoneyLensMobile`, a future backend and `docs`. A single root Git repository is initialized and the user reports pushing it to GitHub; local `main` matches the last locally known `origin/main`. The former nested mobile Git metadata is preserved in `~/Desktop/money-lens-git-backup/mobile-git`. A local development connection is reported working. Separate staging and production services, databases and credentials are planned but not configured. Do not commit real secrets, private keys or personal financial data.
 
 ## Design reference
 
@@ -31,7 +31,7 @@ The learner chose one repository containing `MoneyLensMobile`, a future backend 
 
 ## Current next step
 
-The learner reports the separated Express backend works; app, route and server files were inspected. The learner reports the automated health test passed; its source and test script were inspected. Next, choose a MongoDB development instance and connect the backend. Do not accept real financial data until authentication and secure storage exist. The native Back button and keyboard behavior still need an emulator check.
+The learner reports the separated Express backend works; app, route and server files were inspected. The learner reports the automated health test passed; its source and test script were inspected. The learner reports the local Mongoose connection works. Environment selection and local development configuration are present in source; the revised setup has not been reported tested. Next: test the development connection, then save the checkpoint. Staging and production resources and Atlas user privileges remain unverified. Do not accept real financial data until authentication and secure storage exist. The native Back button and keyboard behavior still need an emulator check.
 
 Continue in small hands-on steps under `AGENTS.md`. The Stitch Add Asset preview previously failed to load; request a screenshot if it remains unavailable. Wealth, Money, Planning and Profile are placeholders. The interaction test follows Welcome through Home to Add Asset.
 
@@ -51,6 +51,11 @@ Before switching to a substantially different feature or topic, tell the learner
 | Date not recorded | Configured Android Back setting | Learner added `android:enableOnBackInvokedCallback="false"`; verified in manifest. Rebuild pending. | Create Home screen and navigator. |
 | Date not recorded | Configured Android activity | Learner added `RNScreensFragmentFactory` to `MainActivity.kt`; verified read-only. A rebuild has not yet verified the change. | Configure Android Back behavior, then build navigation. |
 | Date not recorded | Installed React Navigation | Learner reported success; verified `package.json` lists navigation core 7.5.5, native stack 7.22.0 and screens 4.31.0. Native configuration and app navigation remain pending. | Configure Android `MainActivity.kt`. |
+| Date not recorded | Added environment configuration | Inspected environment validation, development script and ignored .env.development; runtime checks not yet reported. Each deployment must supply its own URI; APP_ENV alone does not select or verify the database. | Test development connection and save checkpoint; staging and production remain future work. |
+| Date not recorded | Connected local backend to Atlas | Learner reports it works; Mongoose setup, startup code and .env ignore rule inspected. Actual connection, database name and final Atlas privileges were not independently verified. | Configure environment selection and separate resources. |
+| Date not recorded | Prepared Atlas user | Learner reports completing the privilege changes for the MoneyLens development user; the final privileges were not independently verified. | Confirm only readWrite on moneylens_dev, then connect backend. |
+| Date not recorded | Checked PawsRescue database type | Environment configuration indicates MongoDB Atlas; no connection was attempted and no credentials were copied. | Prepare separate MoneyLens development database access in Atlas. |
+| Date not recorded | Saved backend checkpoint | Learner reports pushing; local HEAD is `d3434a8` and matches the locally stored upstream reference. No fresh network verification was performed. | Select a MongoDB development instance. |
 | Date not recorded | Reviewed backend checkpoint | Reviewed pending filenames and scanned changed/untracked text for common secret patterns; no matches. Existing tracked Android debug keystore needs separate review; this scan cannot prove the repository is secret-free. Backend dependencies and build output are ignored. | Learner reviews and commits before MongoDB setup. |
 | Date not recorded | Added health endpoint test | Learner reports completion; test and npm script inspected. Test was not independently rerun. | Set up a MongoDB development instance and connection. |
 | Date not recorded | Separated Express app, route and startup | Learner reports it works; the three source files were inspected. The runtime response and TypeScript build result were not independently verified. | Add an automated health endpoint test. |

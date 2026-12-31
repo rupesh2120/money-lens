@@ -34,7 +34,7 @@ The API is the agreed way the app and backend talk to each other. The worker han
 | Temporary screen settings | **Redux Toolkit + React Redux** | Stores shared app settings, such as whether balances are hidden, and makes them available to screens. |
 | Backend | **Node.js + TypeScript + Express** | Express handles API requests using a familiar structure similar to PawsRescue. Use a supported Node.js LTS release. |
 | Database | **Managed MongoDB** | Stores financial records as documents; use a replica set for transactions and backups. |
-| Database access | **MongoDB Node.js driver** | Lets the backend read and write MongoDB directly. Prisma is optional and not needed for this design. |
+| Database access | **Mongoose** | Helps the backend work with MongoDB using models and validation, as in PawsRescue. |
 | Sign-in | **Managed authentication provider** | Handles account sign-in and recovery without building authentication from scratch. Choose a provider after checking email, phone, Google and Apple support, cost and security. |
 | Private files | **Encrypted object storage** | Stores uploaded files separately from database records. |
 | Background tasks | **One Node.js worker and MongoDB-backed job queue** | Schedules reminders and retries. Use atomic job claims and test retries so multiple workers cannot process the same job at once. |
@@ -82,9 +82,9 @@ A worker is a small process running the same backend project. It checks the job 
 - **Redux Toolkit and React Redux** are the app’s shared memory. For example, several screens can know whether privacy mode is on. Redux Toolkit helps organize that memory; React Redux connects it to screens.
 - **RTK Query** is a tool inside Redux Toolkit that asks the backend for data, remembers a temporary copy and handles loading, errors and refreshes. For example, it can fetch the investment list and refresh it after a new investment is saved.
 - **TanStack Query** does a similar job to RTK Query: it fetches and caches data from the backend. It is useful, but we choose RTK Query here because the app already uses Redux. We do not need both for the same job.
-- **Prisma** is a backend database tool. It provides a structured, typed way for Node.js code to read and write a database. It is not the database itself and does not manage the app’s screens. We will use the MongoDB driver directly, so Prisma is optional. Prisma can work with MongoDB, but its connector has version and transaction requirements that must be checked if adopted later. [Prisma MongoDB guide](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb)
+- **Prisma** is a backend database tool. It provides a structured, typed way for Node.js code to read and write a database. It is not the database itself and does not manage the app’s screens. We plan to use Mongoose, so Prisma is optional. Prisma can work with MongoDB, but its connector has version and transaction requirements that must be checked if adopted later. [Prisma MongoDB guide](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb)
 
-A simple path is: **screen → RTK Query → backend → MongoDB driver → MongoDB**. Redux holds shared app settings; the database remains the source of saved financial records. Clear cached user data on sign-out.
+A simple path is: **screen → RTK Query → backend → Mongoose → MongoDB**. Redux holds shared app settings; the database remains the source of saved financial records. Clear cached user data on sign-out.
 
 ## 5. Example: adding an investment
 
@@ -117,7 +117,7 @@ See [security and regulatory details](SECURITY_AND_REGULATORY.md) for the full r
 | **Later** | Add approved market data, broker or Account Aggregator connections behind separate integration modules. Each requires user consent and provider approval; availability and costs are not assumed. |
 | **Optional later** | Add AI for explanations or complex document help. Financial calculations stay in the normal calculation module; opening the dashboard does not call AI. |
 
-Start with separate **development** and **production** environments so test data and experiments do not affect real users. As usage grows, scale the backend and worker independently only when measurements show a need.
+Use separate **development**, **staging** and **production** environments, with their own backend services, databases and least-privilege credentials. Use fictional data in development and staging; store deployed secrets in a managed secret store. Only the local development connection has been reported working so far. As usage grows, scale the backend and worker independently only when measurements show a need.
 
 ## 8. Related documents
 

@@ -1,6 +1,6 @@
 # Money Lens — Database Design
 
-**Status:** Proposed · **Database:** MongoDB · **Backend access:** Node.js MongoDB driver
+**Status:** Proposed · **Database:** MongoDB · **Backend access:** Mongoose (planned)
 
 This design explains what Money Lens needs to store and how the pieces connect. It follows the [system design](SYSTEM_DESIGN.md), [API design](API_DESIGN.md) and [MVP scope](MVP_SCOPE.md). It is a starting plan, not a finished database schema.
 

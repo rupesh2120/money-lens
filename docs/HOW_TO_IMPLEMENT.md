@@ -465,6 +465,22 @@ The learner installed `supertest` and `@types/supertest`, then created [`health.
 
 **Check:** Run `npm test` from `backend`. The learner reports completion; the test and script were inspected but not independently rerun. **Next:** Set up a development MongoDB instance and connect to it.
 
+## Step — Connect the local backend to MongoDB Atlas
+
+The learner installed Mongoose and added [`database.ts`](../backend/src/config/database.ts) to read `MONGODB_URI` and connect. [`server.ts`](../backend/src/server.ts) waits for the connection before starting Express. The backend scripts load an ignored local `.env` file. The URI and credentials must remain private.
+
+**Check:** From `backend`, run `npm run dev`, then request `http://127.0.0.1:3000/api/v1/health` from another terminal. The learner reports it works; source and the `.env` ignore rule were inspected, but the connection was not independently tested. Atlas user privileges and the database identity still need confirmation.
+
+**Environments:** This is a local development setup. Separate staging and production backends, databases and credentials have not yet been configured. Do not use real financial data until authentication and protection are implemented.
+
+## Step — Select a backend environment
+
+[`environment.ts`](../backend/src/config/environment.ts) checks that `APP_ENV` is development, staging or production and that `MONGODB_URI` is present. The local `npm run dev` script sets development and loads the ignored `.env.development`; `npm start` expects the hosting environment to supply its settings. [`database.ts`](../backend/src/config/database.ts) reads these values and connects using Mongoose. `.env.example` is a placeholder-only guide.
+
+The URI has the same variable name in all environments, but each backend must receive its own value and separate database credentials. `APP_ENV` is only a label: it does not select or verify which database the URI points to. Check deployment configuration and database-user permissions for each environment.
+
+**Check:** From `backend`, run `npm test` and `npm run dev`, then in another terminal request `curl http://127.0.0.1:3000/api/v1/health`. The implementation was inspected; runtime checks for this revised setup have not been reported. Staging and production resources are not configured.
+
 ## Lesson template
 
 Copy this template for each completed step:
