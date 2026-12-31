@@ -3,6 +3,7 @@
 **/build/
 **/dist/
 **/coverage/
+*.tsbuildinfo
 **/.gradle/
 **/.idea/
 **/.DS_Store
@@ -11,6 +12,7 @@
 .env
 .env.*
 !.env.example
+**/.npmrc
 
 # Local Android and iOS settings
 **/local.properties

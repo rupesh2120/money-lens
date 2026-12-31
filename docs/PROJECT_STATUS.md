@@ -15,7 +15,7 @@ The mobile prototype opens on Welcome. **Skip setup** leads to Home and five tab
 | Product and MVP | Planning documented | [PRD](PRD.md), [MVP scope](MVP_SCOPE.md) and [feature matrix](FEATURE_MATRIX.md) describe the intended product. |
 | Design | Planning documented | [System](SYSTEM_DESIGN.md), [API](API_DESIGN.md), [database](DB_DESIGN.md) and [Stitch prompt](STITCH_UI_UX_PROMPT.md) are proposals. |
 | Mobile app | Navigation implemented | React Native 0.89.1 with TypeScript and a typed native stack. The Jest render test passes. Redux is pending. |
-| Backend | Not started | Node.js, TypeScript and Fastify are planned. |
+| Backend | Local starter running | Express health endpoint present; learner reports the switch works. Source and dependencies inspected; the Express response and compiled build were not independently checked. |
 | Database | Not started | MongoDB and its Node.js driver are planned; no database connection has been verified. |
 | Authentication | Deferred | Sign-in is disabled. Skip setup is available for prototype testing. Implement authentication and server-side access controls before exposing real financial data. |
 | Deployment | Planned | No deployment is configured. |
@@ -31,15 +31,15 @@ The learner chose one repository containing `MoneyLensMobile`, a future backend 
 
 ## Current next step
 
-Check the native Back button and keyboard behavior on the emulator. The form clears invested amount when Bank account is selected, accepts value dates through today in local time and limits INR to signed 64-bit paise. Save remains disabled. Authentication and secure storage are deferred.
+The learner reports the separated Express backend works; app, route and server files were inspected. The learner reports the automated health test passed; its source and test script were inspected. Next, choose a MongoDB development instance and connect the backend. Do not accept real financial data until authentication and secure storage exist. The native Back button and keyboard behavior still need an emulator check.
 
 Continue in small hands-on steps under `AGENTS.md`. The Stitch Add Asset preview previously failed to load; request a screenshot if it remains unavailable. Wealth, Money, Planning and Profile are placeholders. The interaction test follows Welcome through Home to Add Asset.
 
-The learner reports completing the requested checks. TypeScript passed and the original 12 tests passed on an independent rerun; the emulator checklist was user-reported, not independently observed. Review `git status` and staged files before committing; current application and documentation changes have not been confirmed pushed. Review the tracked Android `debug.keystore` separately and keep production signing keys separate.
+The learner reports completing the requested checks and pushing the form checkpoint. Local Git shows `a6bad1e` and matches its locally stored upstream reference; no fresh network check was performed. TypeScript and the original 12 tests passed on an earlier independent rerun; newer tests have not been independently rerun here. Review the tracked Android `debug.keystore` separately and keep production signing keys separate.
 
 ## Git checkpoints
 
-Before switching to a substantially different feature or topic, tell the learner so they can choose whether to commit and push the current related work. The current Add Asset form changes have not been confirmed pushed.
+Before switching to a substantially different feature or topic, tell the learner so they can choose whether to commit and push the current related work. The Add Asset form checkpoint has been committed and the learner reports it was pushed.
 
 ## Activity log
 
@@ -51,6 +51,13 @@ Before switching to a substantially different feature or topic, tell the learner
 | Date not recorded | Configured Android Back setting | Learner added `android:enableOnBackInvokedCallback="false"`; verified in manifest. Rebuild pending. | Create Home screen and navigator. |
 | Date not recorded | Configured Android activity | Learner added `RNScreensFragmentFactory` to `MainActivity.kt`; verified read-only. A rebuild has not yet verified the change. | Configure Android Back behavior, then build navigation. |
 | Date not recorded | Installed React Navigation | Learner reported success; verified `package.json` lists navigation core 7.5.5, native stack 7.22.0 and screens 4.31.0. Native configuration and app navigation remain pending. | Configure Android `MainActivity.kt`. |
+| Date not recorded | Reviewed backend checkpoint | Reviewed pending filenames and scanned changed/untracked text for common secret patterns; no matches. Existing tracked Android debug keystore needs separate review; this scan cannot prove the repository is secret-free. Backend dependencies and build output are ignored. | Learner reviews and commits before MongoDB setup. |
+| Date not recorded | Added health endpoint test | Learner reports completion; test and npm script inspected. Test was not independently rerun. | Set up a MongoDB development instance and connection. |
+| Date not recorded | Separated Express app, route and startup | Learner reports it works; the three source files were inspected. The runtime response and TypeScript build result were not independently verified. | Add an automated health endpoint test. |
+| Date not recorded | Switched backend to Express | Learner reports completion; Express dependency and health route inspected. Runtime response and compiled Express build not independently verified. | Separate app, route and server startup. |
+| Date not recorded | Built and ran compiled backend | Learner reports `npm run build`, `npm start` and health check worked; inspected `backend/dist/server.js`. No production environment is configured. | Split app from server startup and test health endpoint. |
+| Date not recorded | Created local backend and health endpoint | Learner reports the development server responds; inspected backend package, TypeScript configuration and `/api/v1/health`. Production build/start not yet verified. | Verify build and compiled server. |
+| Date not recorded | Committed Add Asset checkpoint | Learner reported pushing `a6bad1e`; local branch matches its locally stored upstream reference, without a fresh network check. | Begin the separate backend in small guided steps. |
 | Date not recorded | Checked Add Asset prototype | Learner reported the requested checks complete; independently reran TypeScript and 12 tests successfully. Emulator checklist was not independently observed. | Review changes for a Git checkpoint before secure persistence work. |
 | Date not recorded | Connected name and amount validation | Learner reported completion; inspected required name/current value, optional invested amount and blur-triggered messages. UI behavior and tests were not independently verified in this step. | Test the form and its utility tests before a Git checkpoint. |
 | Date not recorded | Added INR amount checker and tests | Learner reported completion; source and 8 test cases inspected. Tests were not independently run in this step and checker is not yet connected to the form. | Connect both amount inputs to validation. |

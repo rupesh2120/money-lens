@@ -421,6 +421,50 @@ Compare decimal strings at two fractional digits to avoid rounding near the sign
 
 From `MoneyLensMobile`, run `npm test -- --runInBand --watchman=false`. All 29 tests passed, including the [interaction test](../MoneyLensMobile/src/__tests__/addAsset.test.tsx). Check the native header and keyboard separately on an emulator.
 
+## Git — Save the Add Asset checkpoint
+
+The learner reports committing and pushing the form work as `Add asset entry form and validation`. Local Git shows commit `a6bad1e` and matches its last known upstream reference; this was not freshly checked over the network. The next stage is a separate Node.js backend. The form is still a prototype and Save remains disabled.
+
+## Step — Start the Node.js backend
+
+**Goal:** Run a small server that answers a health-check request. The learner created a separate `backend` folder and installed Fastify, TypeScript, Node types and `tsx` using npm. The npm scripts were set to `dev` (`tsx watch src/server.ts`), `build` (`tsc`) and `start` (`node dist/server.js`).
+
+[`backend/tsconfig.json`](../backend/tsconfig.json) tells TypeScript to compile files from `src` into `dist`. At that stage, `backend/src/server.ts` created a Fastify app and responded to `GET /api/v1/health` with `{"status":"ok"}`. It was later switched to Express, as described below. It listens on `127.0.0.1:3000`, so it is local to the Mac.
+
+**Check:** The learner reports `npm run dev` and `curl http://127.0.0.1:3000/api/v1/health` worked. Source and configuration were inspected; the response was not independently requested. Root Git ignore rules cover `backend/node_modules` and `backend/dist`. No authentication, financial-data endpoint or database is implemented.
+
+**Next:** Build the TypeScript server and test the compiled JavaScript with `npm start`.
+
+## Step — Build and run the compiled backend
+
+The learner reports stopping the development server, running `npm run build` and `npm start` from `backend`, and receiving the expected response from `curl http://127.0.0.1:3000/api/v1/health`. The generated `backend/dist/server.js` was verified. TypeScript creates JavaScript in `dist`; Node runs that output. This was a local test, not a production deployment.
+
+**Next:** Separate route setup from server startup so we can test the health endpoint without opening a network port.
+
+## Step — Switch the backend to Express
+
+**Goal:** Use the framework familiar from PawsRescue while keeping TypeScript. From `backend`, the learner ran `npm uninstall fastify`, `npm install express` and `npm install -D @types/express`. Express handles requests; the types help TypeScript understand Express.
+
+In [`backend/src/server.ts`](../backend/src/server.ts), `express()` creates the app, `app.get` handles `/api/v1/health`, and `app.listen` starts the local server. Check with `npm run dev` and, in another terminal, `curl http://127.0.0.1:3000/api/v1/health`; the expected response is `{"status":"ok"}`.
+
+**Result:** The learner reported completion; Express and the route were verified in the files. The response was not independently checked, and the previous compiled build predates this change; run `npm run build` again before `npm start`. No database or authentication is configured.
+
+**Next:** Separate the route, app setup and server startup into small files.
+
+## Step — Organize the Express backend
+
+The learner separated startup into [`server.ts`](../backend/src/server.ts), Express setup into [`app.ts`](../backend/src/app.ts), and the health route into [`health.ts`](../backend/src/routes/health.ts). The flow is `server.ts → app.ts → health.ts → response`. The app mounts the router at `/api/v1`; the route adds `/health`. This also lets a test import the app without starting the server.
+
+**Check:** Run `npm run dev` from `backend`, then `curl http://127.0.0.1:3000/api/v1/health` in another terminal. Expected: `{"status":"ok"}`. The learner reported it works; source was inspected, but the runtime and build were not independently verified.
+
+**Next:** Add an automated health endpoint test.
+
+## Step — Test the health API
+
+The learner installed `supertest` and `@types/supertest`, then created [`health.test.ts`](../backend/src/tests/health.test.ts). It imports the Express app and checks that `GET /api/v1/health` returns HTTP 200 and `{"status":"ok"}` without starting the server manually. The `test` script in [`backend/package.json`](../backend/package.json) builds TypeScript and runs Node’s test runner.
+
+**Check:** Run `npm test` from `backend`. The learner reports completion; the test and script were inspected but not independently rerun. **Next:** Set up a development MongoDB instance and connect to it.
+
 ## Lesson template
 
 Copy this template for each completed step:

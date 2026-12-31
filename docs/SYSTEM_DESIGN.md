@@ -32,7 +32,7 @@ The API is the agreed way the app and backend talk to each other. The worker han
 | Screen navigation | **React Navigation** | Organizes screens and movement between them. |
 | Data displayed by the app | **RTK Query** | Requests and caches backend data, and handles loading and errors. It is part of Redux Toolkit. |
 | Temporary screen settings | **Redux Toolkit + React Redux** | Stores shared app settings, such as whether balances are hidden, and makes them available to screens. |
-| Backend | **Node.js + TypeScript + Fastify** | One backend language shared with the mobile app; Fastify provides a lightweight API framework. Use a supported Node.js LTS release. |
+| Backend | **Node.js + TypeScript + Express** | Express handles API requests using a familiar structure similar to PawsRescue. Use a supported Node.js LTS release. |
 | Database | **Managed MongoDB** | Stores financial records as documents; use a replica set for transactions and backups. |
 | Database access | **MongoDB Node.js driver** | Lets the backend read and write MongoDB directly. Prisma is optional and not needed for this design. |
 | Sign-in | **Managed authentication provider** | Handles account sign-in and recovery without building authentication from scratch. Choose a provider after checking email, phone, Google and Apple support, cost and security. |
