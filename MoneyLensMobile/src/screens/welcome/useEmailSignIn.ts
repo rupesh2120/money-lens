@@ -1,9 +1,11 @@
-import {useState} from 'react';
-import {signInWithEmail} from '../../services/authService';
+import { useState } from 'react';
+import { signInWithEmail } from '../../services/authService';
 import {
   signOutCurrentUser,
   verifyBackendSession,
 } from '../../services/sessionService';
+
+import { EmailVerificationRequired } from '../../services/authErrors';
 
 export function useEmailSignIn() {
   const [isLoading, setIsLoading] = useState(false);
@@ -26,7 +28,7 @@ export function useEmailSignIn() {
 
       await verifyBackendSession();
       return true;
-    } catch {
+    } catch (signInError) {
       if (firebaseSignedIn) {
         try {
           await signOutCurrentUser();
@@ -35,12 +37,16 @@ export function useEmailSignIn() {
         }
       }
 
-      setError('Unable to sign in. Check your details and connection.');
+      setError(
+        signInError instanceof EmailVerificationRequired
+          ? 'Check your email for a verification link, then sign in again.'
+          : 'Unable to sign in. Check your details and connection.',
+      );
       return false;
     } finally {
       setIsLoading(false);
     }
   }
 
-  return {signIn, isLoading, error};
+  return { signIn, isLoading, error };
 }

@@ -7,6 +7,8 @@ import {
   verifyBackendSession,
 } from '../services/sessionService';
 
+import {EmailVerificationRequired} from '../services/authErrors';
+
 jest.mock('../services/authService', () => ({
   signInWithEmail: jest.fn(),
 }));
@@ -63,6 +65,45 @@ test('continues only after Firebase and backend verification succeed', async () 
 
     expect(hook.error).toBeNull();
     expect(hook.isLoading).toBe(false);
+  } finally {
+    await act(async () => {
+      screen.unmount();
+    });
+  }
+});
+
+test('asks the user to verify their email before continuing', async () => {
+  jest.clearAllMocks();
+  
+  let hook!: ReturnType<typeof useEmailSignIn>;
+  let screen!: Renderer.ReactTestRenderer;
+
+  function TestComponent() {
+    hook = useEmailSignIn();
+    return null;
+  }
+
+  jest.mocked(signInWithEmail).mockResolvedValue({} as never);
+  jest.mocked(verifyBackendSession).mockRejectedValueOnce(
+    new EmailVerificationRequired(),
+  );
+  jest.mocked(signOutCurrentUser).mockResolvedValue();
+
+  await act(async () => {
+    screen = Renderer.create(<TestComponent />);
+  });
+
+  try {
+    await act(async () => {
+      expect(
+        await hook.signIn('learner@example.com', 'password'),
+      ).toBe(false);
+    });
+
+    expect(hook.error).toBe(
+      'Check your email for a verification link, then sign in again.',
+    );
+    expect(signOutCurrentUser).toHaveBeenCalled();
   } finally {
     await act(async () => {
       screen.unmount();

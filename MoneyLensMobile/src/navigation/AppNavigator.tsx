@@ -4,6 +4,10 @@ import { MainTabs } from './MainTabs';
 import { WelcomeScreen } from '../screens/welcome/WelcomeScreen';
 import { AddAssetScreen } from '../screens/assets/AddAssetScreen';
 
+import { ActivityIndicator, View } from 'react-native';
+import { useInitialSession } from './useInitialSession';
+import { colors } from '../theme/colors';
+
 type RootStackParamList = {
   Welcome: undefined;
   MainTabs: undefined;
@@ -13,9 +17,29 @@ type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function AppNavigator() {
+  const initialScreen = useInitialSession();
+
+  if (initialScreen === 'loading') {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.background,
+        }}
+      >
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        initialRouteName={initialScreen === 'home' ? 'MainTabs' : 'Welcome'}
+        screenOptions={{ headerShown: false }}
+      >
         <Stack.Screen name="Welcome">
           {({ navigation }) => (
             <WelcomeScreen
@@ -27,7 +51,10 @@ export function AppNavigator() {
 
         <Stack.Screen name="MainTabs" options={{ title: 'Home' }}>
           {({ navigation }) => (
-            <MainTabs onAddAsset={() => navigation.navigate('AddAsset')} />
+            <MainTabs
+              onAddAsset={() => navigation.navigate('AddAsset')}
+              onSignedOut={() => navigation.replace('Welcome')}
+            />
           )}
         </Stack.Screen>
 

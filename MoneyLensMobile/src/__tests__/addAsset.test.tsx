@@ -16,6 +16,10 @@ jest.mock('../services/sessionService', () => ({
   signOutCurrentUser: jest.fn(),
 }));
 
+jest.mock('../navigation/useInitialSession', () => ({
+  useInitialSession: () => 'welcome',
+}));
+
 jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,

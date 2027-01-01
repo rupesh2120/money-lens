@@ -1,4 +1,10 @@
-import {getAuth, getIdToken, signOut} from '@react-native-firebase/auth';
+import {
+  getAuth,
+  getIdToken,
+  sendEmailVerification,
+  signOut,
+} from '@react-native-firebase/auth';
+import {EmailVerificationRequired} from './authErrors';
 
 export async function verifyBackendSession(): Promise<void> {
   if (!__DEV__) {
@@ -11,7 +17,14 @@ export async function verifyBackendSession(): Promise<void> {
     throw new Error('No Firebase user is signed in');
   }
 
-  const token = await getIdToken(user);
+  // TODO: Remove this development-only bypass before release.
+  if (!__DEV__ && !user.emailVerified) {
+    await sendEmailVerification(user);
+    throw new EmailVerificationRequired();
+  }
+
+  // Refresh the token so it contains the latest verification status.
+  const token = await getIdToken(user, true);
 
   const response = await fetch('http://127.0.0.1:3000/api/v1/session', {
     headers: {

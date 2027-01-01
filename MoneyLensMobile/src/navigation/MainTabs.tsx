@@ -3,13 +3,16 @@ import { PlaceholderScreen } from '../components/PlaceholderScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { colors } from '../theme/colors';
 
+import { ProfileScreen } from '../screens/profile/ProfileScreen';
+
 const Tab = createBottomTabNavigator();
 
 type MainTabsProps = {
   onAddAsset: () => void;
+  onSignedOut: () => void;
 };
 
-export function MainTabs({ onAddAsset }: MainTabsProps) {
+export function MainTabs({ onAddAsset, onSignedOut }: MainTabsProps) {
   return (
     <Tab.Navigator
       screenOptions={{
@@ -38,7 +41,7 @@ export function MainTabs({ onAddAsset }: MainTabsProps) {
       </Tab.Screen>
 
       <Tab.Screen name="Profile">
-        {() => <PlaceholderScreen title="Profile" />}
+        {() => <ProfileScreen onSignedOut={onSignedOut} />}
       </Tab.Screen>
     </Tab.Navigator>
   );

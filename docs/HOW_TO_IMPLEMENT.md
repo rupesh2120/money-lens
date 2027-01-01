@@ -575,6 +575,24 @@ In the Android release Gradle block, `manifestPlaceholders = [usesCleartextTraff
 
 **Check:** Run backend `npm test`, mobile `npx tsc --noEmit` and `npm test -- --runInBand --watchman=false`, then sign in on the emulator with the backend running and port 3000 reversed. No tests were independently rerun for this step. **Limits:** This is a development identity check; email verification, revoked-token checks, protected financial endpoints, ownership and production session handling remain unfinished. Do not log tokens or enter real financial data.
 
+## Step — Require verified email for password sign-in
+
+The app signs in to Firebase, checks `emailVerified`, sends a verification email if needed and shows a message through [`useEmailSignIn.ts`](../MoneyLensMobile/src/screens/welcome/useEmailSignIn.ts). For verified users, [`sessionService.ts`](../MoneyLensMobile/src/services/sessionService.ts) refreshes the ID token and sends it to the backend. The backend verifies the token and [`identityPolicy.ts`](../backend/src/services/identityPolicy.ts) requires a verified-email claim for password sign-in.
+
+**Flow:** `Firebase sign-in → email verified? → refreshed token → backend token and email checks → Home`. The learner added the files. The agent inspected them and independently passed both TypeScript checks, two hook tests and the backend policy test. The learner later clarified that their dummy address cannot receive email, so the real email-link flow remains unconfirmed. The second hook test now clears mock history before asserting sign-out, so an earlier test cannot make it pass by accident. Revoked-token checks and protected financial data access remain pending.
+
+## Step — Temporarily allow a dummy development email
+
+At the learner’s request, the agent adjusted [`sessionService.ts`](../MoneyLensMobile/src/services/sessionService.ts) so development builds skip the email-link check. The backend still verifies Firebase ID tokens; [`identityPolicy.ts`](../backend/src/services/identityPolicy.ts) allows an unverified test user only when `APP_ENV=development` and `ALLOW_UNVERIFIED_TEST_USERS=true`. The flag was set in ignored `backend/.env.development`. This was a one-time exception to the hands-on workflow.
+
+**Check:** Both TypeScript checks passed. Focused mobile hook/profile tests and backend policy tests passed, including cases showing that staging and production cannot enable the bypass. The real emulator sign-in/sign-out has not been independently checked. Restart the backend after changing its environment file.
+
+**Before staging, production or financial-data access:** remove the bypass and local flag, restore email verification, and test the real verification flow. The current mobile session service is development-only and no protected financial-data API exists.
+
+## Step — Sign out from Profile
+
+[`ProfileScreen.tsx`](../MoneyLensMobile/src/screens/profile/ProfileScreen.tsx) calls `signOutCurrentUser`, then passes control through `onSignedOut`: `ProfileScreen → MainTabs → AppNavigator → Welcome`. The learner reports the emulator sign-out works; source was inspected and the focused Profile test passed earlier. This signs out locally; backend token revocation and protected financial data are not yet implemented.
+
 ## Lesson template
 
 Copy this template for each completed step:
