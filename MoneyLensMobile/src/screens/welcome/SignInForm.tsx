@@ -3,14 +3,32 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { colors } from '../../theme/colors';
 
+import { useEmailSignIn } from './useEmailSignIn';
+
 type SignInMethod = 'mobile' | 'email';
 
-export function SignInForm() {
+type SignInFormProps = {
+  onSignedIn: () => void;
+};
+
+export function SignInForm({ onSignedIn }: SignInFormProps) {
   const [method, setMethod] = useState<SignInMethod>('mobile');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const { signIn, isLoading, error } = useEmailSignIn();
   const isMobile = method === 'mobile';
   const label = isMobile ? 'Mobile number' : 'Email address';
+
+  async function handleContinue() {
+  const success = await signIn(email, password);
+
+  if (success) {
+    setPassword('');
+    onSignedIn();
+  }
+}
 
   return (
     <View style={styles.card}>
@@ -20,7 +38,10 @@ export function SignInForm() {
             key={option}
             accessibilityRole="tab"
             accessibilityState={{ selected: method === option }}
-            onPress={() => setMethod(option)}
+            disabled={isLoading}
+            onPress={() => {
+              setMethod(option);
+            }}
             style={[styles.tab, method === option && styles.activeTab]}
           >
             <Text style={styles.tabText}>
@@ -39,16 +60,46 @@ export function SignInForm() {
         keyboardType={isMobile ? 'phone-pad' : 'email-address'}
         autoCapitalize="none"
         autoCorrect={false}
+        editable={!isLoading}
         value={isMobile ? mobile : email}
         onChangeText={isMobile ? setMobile : setEmail}
       />
+
+      {!isMobile && (
+        <>
+          <Text style={styles.label}>Password</Text>
+          <TextInput
+            accessibilityLabel="Password"
+            style={styles.input}
+            placeholder="Enter password"
+            placeholderTextColor={colors.textMuted}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!isLoading}
+            value={password}
+            onChangeText={setPassword}
+          />
+        </>
+      )}
+
       <Text style={styles.hint}>
         {isMobile
-          ? 'A one-time code can be used when sign-in is available.'
-          : 'Email sign-in will be available in a future update.'}
+          ? 'Mobile sign-in will be available later.'
+          : 'Sign in with your email and password.'}
       </Text>
-      <PrimaryButton label="Continue" disabled />
-      <Text style={styles.availability}>Sign-in is coming soon.</Text>
+
+      <PrimaryButton
+        label={isLoading ? 'Signing in...' : 'Continue'}
+        disabled={isMobile || isLoading}
+        onPress={handleContinue}
+      />
+
+      {!isMobile && error && (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      )}
     </View>
   );
 }
@@ -96,6 +147,12 @@ const styles = StyleSheet.create({
   },
   availability: {
     color: colors.textMuted,
+    fontSize: 13,
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  error: {
+    color: colors.error,
     fontSize: 13,
     marginTop: 8,
     textAlign: 'center',

@@ -12,9 +12,10 @@ import { SignInForm } from './SignInForm';
 
 type WelcomeScreenProps = {
   onSkip: () => void;
+  onSignedIn: () => void;
 };
 
-export function WelcomeScreen({ onSkip }: WelcomeScreenProps) {
+export function WelcomeScreen({ onSkip, onSignedIn }: WelcomeScreenProps) {
   return (
     <SafeAreaView style={styles.screen}>
       <StatusBar barStyle="dark-content" />
@@ -48,7 +49,7 @@ export function WelcomeScreen({ onSkip }: WelcomeScreenProps) {
             Track what you own, what you owe, and your financial goals at your
             own pace.
           </Text>
-          <SignInForm />
+          <SignInForm onSignedIn={onSignedIn} />
           <Text style={styles.privacyNote}>
             Add investments manually. Optional connections are planned and may
             require your PAN and permission.

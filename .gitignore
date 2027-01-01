@@ -13,6 +13,8 @@
 .env.*
 !.env.example
 **/.npmrc
+**/google-services.json
+**/service-account*.json
 
 # Local Android and iOS settings
 **/local.properties

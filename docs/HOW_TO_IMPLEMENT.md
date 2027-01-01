@@ -517,6 +517,64 @@ The learner created [`user.ts`](../backend/src/models/user.ts) with a required i
 
 **Check:** Run `npm test` from `backend`. Source and tests were inspected; the latest runtime result was not explicitly reported or independently verified. No asset API, sign-in or ownership enforcement exists yet.
 
+## Step — Prepare Firebase Authentication
+
+The learner reports creating a Firebase development project and enabling Email/Password sign-in. Email-link sign-in was left disabled. Firebase will handle sign-in, while the backend must verify tokens and enforce ownership. No Firebase SDK or backend token verification has been configured yet. Development, staging and production require separate resources and credentials.
+
+## Step — Configure Firebase for Android
+
+The learner reports registering the Android app and downloading its configuration. Inspected `@react-native-firebase/app` and `auth` 27.2.0 in the mobile package, the Google Services plugin in both Android Gradle files, and the presence of ignored `android/app/google-services.json`. The Android app ID is `com.moneylensmobile`. The learner reports the requested Android rebuild completed; output was not independently inspected. The configuration file is kept local by project convention; Firebase describes its identifiers as non-secret. Service-account private keys must remain private.
+
+**Check:** From `MoneyLensMobile`, run `npm run android` with an emulator running. The build and runtime have not yet been reported or independently verified. Firebase sign-in and backend token verification are not implemented.
+
+## Step — Create an email sign-in service
+
+[`authService.ts`](../MoneyLensMobile/src/services/authService.ts) trims the email and passes it with the unchanged password to Firebase. [`authService.test.ts`](../MoneyLensMobile/src/__tests__/authService.test.ts) replaces Firebase with a mock and checks the arguments without connecting to Firebase. The UI is not connected yet.
+
+**Check:** Run `npm test -- --runInBand --watchman=false src/__tests__/authService.test.ts` from `MoneyLensMobile`. Learner reports completion; the code was inspected but the test result was not independently checked. Backend verification and email verification are not implemented.
+
+## Step — Manage sign-in state
+
+[`useEmailSignIn.ts`](../MoneyLensMobile/src/screens/welcome/useEmailSignIn.ts) checks for empty fields, calls the sign-in service and provides loading and generic error states. It returns a success flag to a future form. Passwords and Firebase errors are not logged.
+
+**Check:** Run `npx tsc --noEmit` from `MoneyLensMobile`. The learner reports completion; source was inspected but the TypeScript result was not independently verified. The hook is not connected to the UI and sign-in is not yet complete.
+
+## Step — Test sign-in hook behavior
+
+The learner created [`useEmailSignIn.test.tsx`](../MoneyLensMobile/src/__tests__/useEmailSignIn.test.tsx) covering empty input, a failed sign-in and a successful sign-in with a mock. The file was moved to the intended test folder and inspected. Run `npm test -- --runInBand --watchman=false src/__tests__/useEmailSignIn.test.tsx` from `MoneyLensMobile`. The test result has not been independently verified.
+
+## Step — Connect the email sign-in form
+
+[`SignInForm.tsx`](../MoneyLensMobile/src/screens/welcome/SignInForm.tsx) shows a password field for Email and calls [`useEmailSignIn`](../MoneyLensMobile/src/screens/welcome/useEmailSignIn.ts), which calls the Firebase service. The form shows loading, a generic error or a success message; mobile sign-in remains disabled. The password field is cleared after success. App render tests mock the service.
+
+**Flow:** `SignInForm → useEmailSignIn → authService → Firebase → success/error`. The learner reports successful sign-in using a development Firebase user; source was inspected, but runtime and tests were not independently verified. The form does not navigate on success. Email verification, backend token verification, session handling and ownership enforcement are still required.
+
+**Check:** From `MoneyLensMobile`, run `npx tsc --noEmit` and `npm test -- --runInBand --watchman=false`; then sign in on the emulator with a Firebase development user. Do not record or share the user's password.
+
+## Step — Verify sign-in with the backend and open Home
+
+The learner reports that sign-in now navigates to Home. The agent inspected the form callback, Firebase verification route and local app-to-backend call; the runtime and test results were not independently checked.
+
+```text
+Email form
+   ↓
+Firebase signs in the user
+   ↓
+App gets a Firebase ID token
+   ↓
+Backend verifies the token
+   ↓
+App navigates to Home
+```
+
+The code path is `SignInForm → useEmailSignIn → authService → Firebase → sessionService → GET /api/v1/session → firebaseIdentity → onSignedIn → WelcomeScreen → AppNavigator → MainTabs`. `onSignedIn` is a callback passed down to the form; after both checks succeed, calling it triggers the navigator's `replace`. The callback does not itself verify credentials.
+
+In [`firebaseIdentity.ts`](../backend/src/services/firebaseIdentity.ts), `getApps().find(app => app.name === 'moneylens')` finds an already initialized Firebase Admin app so it can be reused; if absent, the next line initializes it. [`session.ts`](../backend/src/routes/session.ts) accepts a bearer token, asks the verifier to check it, then returns success or an error; the route is limited to development.
+
+In the Android release Gradle block, `manifestPlaceholders = [usesCleartextTraffic: "false"]` fills the manifest setting to disallow cleartext HTTP for release builds, helping protect data in transit. The local debug flow uses HTTP via `adb reverse`; HTTPS is required for deployed environments.
+
+**Check:** Run backend `npm test`, mobile `npx tsc --noEmit` and `npm test -- --runInBand --watchman=false`, then sign in on the emulator with the backend running and port 3000 reversed. No tests were independently rerun for this step. **Limits:** This is a development identity check; email verification, revoked-token checks, protected financial endpoints, ownership and production session handling remain unfinished. Do not log tokens or enter real financial data.
+
 ## Lesson template
 
 Copy this template for each completed step:

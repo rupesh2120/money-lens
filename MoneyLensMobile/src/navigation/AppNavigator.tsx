@@ -18,7 +18,10 @@ export function AppNavigator() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Welcome">
           {({ navigation }) => (
-            <WelcomeScreen onSkip={() => navigation.replace('MainTabs')} />
+            <WelcomeScreen
+              onSkip={() => navigation.replace('MainTabs')}
+              onSignedIn={() => navigation.replace('MainTabs')}
+            />
           )}
         </Stack.Screen>
 

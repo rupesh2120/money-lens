@@ -7,6 +7,15 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { AssetTypeSelector } from '../screens/assets/AssetTypeSelector';
 import { LabeledInput } from '../components/LabeledInput';
 
+jest.mock('../services/authService', () => ({
+  signInWithEmail: jest.fn(),
+}));
+
+jest.mock('../services/sessionService', () => ({
+  verifyBackendSession: jest.fn(),
+  signOutCurrentUser: jest.fn(),
+}));
+
 jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
