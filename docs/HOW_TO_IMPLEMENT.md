@@ -481,6 +481,42 @@ The URI has the same variable name in all environments, but each backend must re
 
 **Check:** From `backend`, run `npm test` and `npm run dev`, then in another terminal request `curl http://127.0.0.1:3000/api/v1/health`. The implementation was inspected; runtime checks for this revised setup have not been reported. Staging and production resources are not configured.
 
+## Step — Test environment settings
+
+The learner created [`environment.test.ts`](../backend/src/tests/environment.test.ts) to check valid settings, invalid environment names and a missing URI. The test uses a fictional address and restores environment variables after each case; it does not connect to MongoDB. Run `npm test` from `backend`. The file was inspected; the test result was not explicitly reported or independently verified.
+
+**Next:** Build a simple user profile model and test its validation.
+
+## Step — Define a user profile model
+
+The learner created [`user.ts`](../backend/src/models/user.ts) with a required identity-provider ID, optional name, default currency and timestamps. The unique setting declares a MongoDB index; validation alone does not enforce uniqueness. [`user.test.ts`](../backend/src/tests/user.test.ts) checks required ID, name trimming and currency without saving data.
+
+**Check:** Run `npm test` in `backend`. Source and tests were inspected; test results were not explicitly reported or independently verified. No sign-in or user creation endpoint exists.
+
+## Step — Define an asset model
+
+[`asset.ts`](../backend/src/models/asset.ts) defines an owner, asset type, name, optional institution, currency and timestamps. [`asset.test.ts`](../backend/src/tests/asset.test.ts) checks required fields, accepted values and an unsupported type without saving data. The backend must eventually derive the owner from a verified session.
+
+**Check:** Run `npm test` from `backend`. Source was inspected, but test results were not explicitly reported or independently verified. **Next:** Convert money precisely before adding dated valuation storage.
+
+## Step — Convert rupees to paise exactly
+
+[`inrAmount.ts`](../backend/src/utils/inrAmount.ts) converts rupee text to whole paise using `bigint`, accepts up to two decimal places and checks the signed 64-bit upper limit. [`inrAmount.test.ts`](../backend/src/tests/inrAmount.test.ts) covers examples, the limit and invalid input without saving data. For example, `125.50` becomes `12550n` paise.
+
+**Check:** Run `npm test` from `backend`. The learner reports completion; the files were inspected but tests were not independently rerun. The converter is not yet connected to a save API. **Next:** Define a dated valuation model.
+
+## Step — Define a dated asset valuation
+
+[`valuation.ts`](../backend/src/models/valuation.ts) defines a valuation with owner and asset references, `valuePaise` as a Mongoose BigInt, currency, calendar date, source and timestamps. The converter supplies exact paise. [`valuation.test.ts`](../backend/src/tests/valuation.test.ts) checks required fields, exact conversion, a leap day and invalid values in memory. Separate valuations allow history.
+
+**Check:** Run `npm test` in `backend`. The learner reports completion; source was inspected but tests and MongoDB storage were not independently verified. The model currently accepts future dates; authentication, ownership enforcement, saving and BSON round-trip verification remain pending.
+
+## Step — Validate valuation dates
+
+[`valuationDate.ts`](../backend/src/utils/valuationDate.ts) checks the calendar date and rejects future days using Asia/Kolkata time. [`valuation.ts`](../backend/src/models/valuation.ts) calls it as a model validator. [`valuationDate.test.ts`](../backend/src/tests/valuationDate.test.ts) covers invalid dates, future dates and the India-time day boundary. The mobile form currently uses the device-local date and must be aligned before integration.
+
+**Check:** Run `npm test` from `backend`. Source and tests were inspected; the latest runtime result was not explicitly reported or independently verified. No asset API, sign-in or ownership enforcement exists yet.
+
 ## Lesson template
 
 Copy this template for each completed step:
