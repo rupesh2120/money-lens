@@ -3,6 +3,7 @@ import type { TextInputProps } from 'react-native';
 import { colors } from '../theme/colors';
 
 type LabeledInputProps = {
+  inputRef?: React.Ref<React.ComponentRef<typeof TextInput>>;
   label: string;
   placeholder: string;
   value: string;
@@ -14,6 +15,7 @@ type LabeledInputProps = {
 };
 
 export function LabeledInput({
+  inputRef,
   label,
   placeholder,
   value,
@@ -28,6 +30,7 @@ export function LabeledInput({
       <Text style={styles.label}>{label}</Text>
 
       <TextInput
+        ref={inputRef}
         accessibilityLabel={label}
         style={styles.input}
         placeholder={placeholder}

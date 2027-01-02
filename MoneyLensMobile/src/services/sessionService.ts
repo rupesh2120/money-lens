@@ -4,11 +4,12 @@ import {
   sendEmailVerification,
   signOut,
 } from '@react-native-firebase/auth';
-import {EmailVerificationRequired} from './authErrors';
+import { EmailVerificationRequired } from './authErrors';
+import { getSession } from '../features/auth/api/getSession';
 
-export async function verifyBackendSession(
-  {sendVerification = false}: {sendVerification?: boolean} = {},
-): Promise<void> {
+export async function verifyBackendSession({
+  sendVerification = false,
+}: { sendVerification?: boolean } = {}): Promise<void> {
   if (!__DEV__) {
     throw new Error('Backend session URL is not configured for this build');
   }
@@ -22,25 +23,22 @@ export async function verifyBackendSession(
   // Refresh the token so it contains the latest verification status.
   const token = await getIdToken(user, true);
 
-  const response = await fetch('http://127.0.0.1:3000/api/v1/session', {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const response = await getSession(token);
 
   if (getAuth().currentUser?.uid !== user.uid) {
     throw new Error('Session changed during verification');
   }
 
-  if (response.status === 403 && sendVerification) {
-    const body = await response.json();
-    if (body?.code === 'EMAIL_VERIFICATION_REQUIRED') {
-      await sendEmailVerification(user);
-      throw new EmailVerificationRequired();
-    }
+  if (
+    response.status === 403 &&
+    response.code === 'EMAIL_VERIFICATION_REQUIRED' &&
+    sendVerification
+  ) {
+    await sendEmailVerification(user);
+    throw new EmailVerificationRequired();
   }
 
-  if (!response.ok) {
+  if (response.status < 200 || response.status >= 300) {
     throw new Error('Backend could not verify the session');
   }
 }

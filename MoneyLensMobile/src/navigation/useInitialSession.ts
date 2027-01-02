@@ -1,12 +1,11 @@
-import {useEffect, useState} from 'react';
-import {getAuth, onAuthStateChanged} from '@react-native-firebase/auth';
-import {verifyBackendSession} from '../services/sessionService';
+import { useEffect, useState } from 'react';
+import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth';
+import { verifyBackendSession } from '../services/sessionService';
 
-type InitialScreen = 'loading' | 'welcome' | 'home';
+type InitialScreen = 'loading' | 'welcome' | { uid: string };
 
 export function useInitialSession(): InitialScreen {
-  const [initialScreen, setInitialScreen] =
-    useState<InitialScreen>('loading');
+  const [initialScreen, setInitialScreen] = useState<InitialScreen>('loading');
 
   useEffect(() => {
     const auth = getAuth();
@@ -25,6 +24,7 @@ export function useInitialSession(): InitialScreen {
         return;
       }
 
+      const uid = user.uid;
       async function checkSession() {
         try {
           await verifyBackendSession();
@@ -32,16 +32,16 @@ export function useInitialSession(): InitialScreen {
           if (
             active &&
             check === latestCheck &&
-            auth.currentUser?.uid === user?.uid
+            auth.currentUser?.uid === uid
           ) {
             finished = true;
-            setInitialScreen('home');
+            setInitialScreen({ uid });
           }
         } catch {
           if (
             active &&
             check === latestCheck &&
-            auth.currentUser?.uid === user?.uid
+            auth.currentUser?.uid === uid
           ) {
             finished = true;
             setInitialScreen('welcome');

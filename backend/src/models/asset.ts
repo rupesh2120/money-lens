@@ -40,4 +40,6 @@ const assetSchema = new Schema(
   },
 );
 
+assetSchema.index({userId: 1, createdAt: -1, _id: -1});
+
 export const Asset = model('Asset', assetSchema);

@@ -623,6 +623,36 @@ At the learner’s request, the agent adjusted [`sessionService.ts`](../MoneyLen
 
 Run `npm test -- --runInBand --watchman=false` from MoneyLensMobile and `npm test` from backend. The tests mock email delivery.
 
+## Step — Add the development asset list
+
+The learner added a development-only authenticated asset route and a Wealth screen. The backend resolves the verified Firebase identity to a MongoDB profile, then queries assets belonging to that profile. The current mobile service uses `fetch` and the screen uses local state; migration to the learner’s chosen Axios and Redux approach is pending.
+
+**Check:** Agent inspected the files and ran `npx tsc --noEmit`; TypeScript reports that `ListFooterComponent` cannot receive `null`. The learner replaced the no-footer value with `undefined`; the agent reran TypeScript successfully. Runtime behavior and backend tests have not been independently verified.
+
+## Step — Set up Redux and Axios
+
+The learner installed Redux Toolkit, React Redux and Axios. [`wealthSlice.ts`](../MoneyLensMobile/src/features/wealth/wealthSlice.ts) defines initial shared wealth state; [`store.ts`](../MoneyLensMobile/src/store/store.ts) creates the store; [`hooks.ts`](../MoneyLensMobile/src/store/hooks.ts) provides typed hooks; [`App.tsx`](../MoneyLensMobile/App.tsx) supplies the store with `Provider`. [`client.ts`](../MoneyLensMobile/src/api/client.ts) creates a development-only Axios client.
+
+**Planned flow:** `screen → Redux async action → endpoint API → Axios → backend → Redux → screen`. The learner reports completion; the agent inspected the files and TypeScript passed. The Wealth screen still uses local state and fetch; migration, per-user clearing and stale-request protection remain pending.
+
+## Step — Connect Wealth to Axios and Redux
+
+The learner added a feature API file, `fetchWealth` async action, Redux state and Wealth selectors. The API gets a Firebase token and calls Axios; the slice records loading, results and errors and ignores an older response after clearing. A listener clears Wealth when the Firebase user changes. The guest screen avoids requesting assets.
+
+**Flow:** `WealthScreen → fetchWealth → getAssets → Axios → backend → Redux → WealthScreen`. Inspection found the sign-out callback was put in `MainTabs`, where its names are out of scope; navigation and dispatch belong in `AppNavigator`, which passes `onSignedOut` to `MainTabs`. Default Jest also needs to transform ESM Redux dependencies. The learner corrected callback delegation and configured Jest to transform Redux dependencies. The agent reran TypeScript and all 11 suites/44 tests successfully. Runtime behavior was not independently verified.
+
+## Step — Connect Profile and session to Axios
+
+[`getProfile.ts`](../MoneyLensMobile/src/features/profile/api/getProfile.ts) sends the authenticated Profile request with Axios. [`profileSlice.ts`](../MoneyLensMobile/src/features/profile/profileSlice.ts) stores its result, loading status and request ID; [`ProfileScreen.tsx`](../MoneyLensMobile/src/screens/profile/ProfileScreen.tsx) reads Redux state. [`getSession.ts`](../MoneyLensMobile/src/features/auth/api/getSession.ts) sends the session check with Axios and preserves the 403 email-verification response. Tokens remain outside Redux.
+
+**Flow:** `Profile → Redux async action → Profile API → Axios → backend → Redux → Profile`. [`useClearUserDataOnAuthChange.ts`](../MoneyLensMobile/src/store/useClearUserDataOnAuthChange.ts) clears profile and wealth state when Firebase reports a different user. The learner completed the migration and removed an obsolete fetch `response.ok` check; the agent independently passed TypeScript and all 12 suites/45 tests. Emulator behavior was not independently checked.
+
+## Session changes and the asset list
+
+[AppNavigator](../MoneyLensMobile/src/navigation/AppNavigator.tsx) ties authenticated screens to a Firebase UID. Sign-out or a different UID removes the private stack. Both Redux slices handle [clearUserData](../MoneyLensMobile/src/store/clearUserData.ts), resetting pending request IDs so late responses are ignored. The feature API files replace the old fetch services.
+
+Run `npm test -- --runInBand --watchman=false` in MoneyLensMobile to check sign-out and switching accounts with Add Asset open. The [asset schema](../backend/src/models/asset.ts) declares an index on owner, creation time and ID matching the list query. Confirm the index in development MongoDB separately.
+
 ## Lesson template
 
 Copy this template for each completed step:
@@ -647,3 +677,9 @@ Copy this template for each completed step:
 - **Redux store:** Shared app memory for information that multiple screens need.
 - **RTK Query:** A Redux Toolkit tool for requesting and refreshing backend data.
 - **MongoDB collection:** A group of related saved records, such as assets or goals.
+
+### Keep system icons and asset inputs visible
+
+On light screens, set the dark status bar in [App.tsx](../MoneyLensMobile/App.tsx) so it survives leaving Welcome. [AddAssetScreen](../MoneyLensMobile/src/screens/assets/AddAssetScreen.tsx) accounts for the navigation header when resizing the form. Android can keep focus after Back hides the keyboard, so the resized scroll view checks the date input through [LabeledInput](../MoneyLensMobile/src/components/LabeledInput.tsx) and reveals the end of the form.
+
+With Metro running on Android, open Home and check the clock. Tap Add asset, enter a Value date, dismiss the keyboard with Back and tap the same date again. Verify the entire date remains visible. If it clips, check the scroll view height and header offset.

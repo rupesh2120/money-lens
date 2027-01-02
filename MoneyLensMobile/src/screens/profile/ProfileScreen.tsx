@@ -2,9 +2,14 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { fetchMyProfile } from '../../services/profileService';
 import { signOutCurrentUser } from '../../services/sessionService';
 import { colors } from '../../theme/colors';
+
+import {
+  clearProfile,
+  fetchProfile,
+} from '../../features/profile/profileSlice';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 
 type ProfileScreenProps = {
   guest: boolean;
@@ -12,32 +17,33 @@ type ProfileScreenProps = {
 };
 
 export function ProfileScreen({ guest, onSignedOut }: ProfileScreenProps) {
-  const [profileText, setProfileText] = useState('Loading profile...');
+  const dispatch = useAppDispatch();
+  const { profile, status } = useAppSelector(state => state.profile);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (guest) return;
-    let active = true;
+    if (guest) {
+      dispatch(clearProfile());
+      return;
+    }
 
-    fetchMyProfile()
-      .then(profile => {
-        if (!active) return;
-
-        setProfileText(
-          profile
-            ? `Signed in · Currency: ${profile.currency}`
-            : 'You are using the app without signing in.',
-        );
-      })
-      .catch(() => {
-        if (active) setProfileText('Unable to load your profile.');
-      });
+    const request = dispatch(fetchProfile());
 
     return () => {
-      active = false;
+      request.abort();
     };
-  }, [guest]);
+  }, [dispatch, guest]);
+
+  let profileText = 'Loading profile...';
+
+  if (guest || status === 'guest') {
+    profileText = 'You are using the app without signing in.';
+  } else if (status === 'error') {
+    profileText = 'Unable to load your profile.';
+  } else if (status === 'success' && profile) {
+    profileText = `Signed in · Currency: ${profile.currency}`;
+  }
 
   async function handleSignOut() {
     setError(null);
@@ -60,7 +66,7 @@ export function ProfileScreen({ guest, onSignedOut }: ProfileScreenProps) {
         </Text>
 
         <Text style={styles.description} accessibilityLiveRegion="polite">
-          {guest ? 'You are using the app without signing in.' : profileText}
+          {profileText}
         </Text>
 
         <PrimaryButton

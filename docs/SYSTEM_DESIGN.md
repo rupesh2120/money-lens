@@ -30,8 +30,8 @@ The API is the agreed way the app and backend talk to each other. The worker han
 |---|---|---|
 | Mobile app | **React Native + TypeScript + Community CLI** | Build without Expo, using Android Studio for Android. The shared code can support iOS later. |
 | Screen navigation | **React Navigation** | Organizes screens and movement between them. |
-| Data displayed by the app | **RTK Query** | Requests and caches backend data, and handles loading and errors. It is part of Redux Toolkit. |
-| Temporary screen settings | **Redux Toolkit + React Redux** | Stores shared app settings, such as whether balances are hidden, and makes them available to screens. |
+| Backend requests | **Axios + feature API files** | Sends GET and POST requests through a shared client, with separate files grouped by feature and endpoint. |
+| App and backend data | **Redux Toolkit + React Redux** | Stores shared app state and API results. Slices and async actions manage loading and errors. |
 | Backend | **Node.js + TypeScript + Express** | Express handles API requests using a familiar structure similar to PawsRescue. Use a supported Node.js LTS release. |
 | Database | **Managed MongoDB** | Stores financial records as documents; use a replica set for transactions and backups. |
 | Database access | **Mongoose** | Helps the backend work with MongoDB using models and validation, as in PawsRescue. |
@@ -80,11 +80,11 @@ A worker is a small process running the same backend project. It checks the job 
 ## 4. What are Redux, TanStack Query and Prisma?
 
 - **Redux Toolkit and React Redux** are the app’s shared memory. For example, several screens can know whether privacy mode is on. Redux Toolkit helps organize that memory; React Redux connects it to screens.
-- **RTK Query** is a tool inside Redux Toolkit that asks the backend for data, remembers a temporary copy and handles loading, errors and refreshes. For example, it can fetch the investment list and refresh it after a new investment is saved.
-- **TanStack Query** does a similar job to RTK Query: it fetches and caches data from the backend. It is useful, but we choose RTK Query here because the app already uses Redux. We do not need both for the same job.
+- **Axios** sends HTTP requests to the backend. Separate endpoint files call a shared Axios client; Redux async actions handle loading, success and errors.
+- **RTK Query** and **TanStack Query** are tools for fetching and caching server data. For this project the learner chose Axios with Redux slices and async actions, so neither is part of the current plan.
 - **Prisma** is a backend database tool. It provides a structured, typed way for Node.js code to read and write a database. It is not the database itself and does not manage the app’s screens. We plan to use Mongoose, so Prisma is optional. Prisma can work with MongoDB, but its connector has version and transaction requirements that must be checked if adopted later. [Prisma MongoDB guide](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb)
 
-A simple path is: **screen → RTK Query → backend → Mongoose → MongoDB**. Redux holds shared app settings; the database remains the source of saved financial records. Clear cached user data on sign-out.
+A simple path is: **screen → Redux async action → feature API → Axios → backend → Mongoose → MongoDB**. The response follows the path back to Redux and then to the screen. MongoDB remains the source of saved records. Clear user-specific Redux data on sign-out and prevent older requests from repopulating it. Never store passwords or tokens in Redux.
 
 ## 5. Example: adding an investment
 

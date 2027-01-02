@@ -4,6 +4,7 @@ import { HomeScreen } from '../screens/home/HomeScreen';
 import { colors } from '../theme/colors';
 
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
+import { WealthScreen } from '../screens/wealth/WealthScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -30,7 +31,7 @@ export function MainTabs({ guest, onAddAsset, onSignedOut }: MainTabsProps) {
       </Tab.Screen>
 
       <Tab.Screen name="Wealth">
-        {() => <PlaceholderScreen title="Wealth" />}
+        {() => <WealthScreen guest={guest} />}
       </Tab.Screen>
 
       <Tab.Screen name="Money">

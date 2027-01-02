@@ -1,6 +1,5 @@
 import {
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   View,
@@ -18,7 +17,6 @@ type WelcomeScreenProps = {
 export function WelcomeScreen({ onSkip, onSignedIn }: WelcomeScreenProps) {
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="dark-content" />
       <ScrollView
         contentContainerStyle={styles.page}
         keyboardShouldPersistTaps="handled"

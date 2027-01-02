@@ -13,6 +13,8 @@ This project is a hands-on teaching project. The user wants to write the applica
 
 ## Project organization
 
+- The learner chose Axios for backend GET/POST requests, feature/endpoint-specific API files, and Redux Toolkit + React Redux slices and async actions for shared state and backend results. Use `/Users/rupeshsharma21/Desktop/Work/mobile-app` for organizational ideas, not code or secrets. Clear user-specific state on sign-out and prevent stale requests from restoring it. Never store passwords, Firebase tokens or secrets in Redux.
+
 - Teach a scalable, composable structure: keep `App.tsx` small, place screens in `src/screens`, reusable UI in `src/components`, shared design values in `src/theme` or `src/constants`, and add navigation, state, services and configuration folders when actually needed. Use the reference project at `/Users/rupeshsharma21/Desktop/Work/mobile-app` for organizational ideas, without copying its code or secrets.
 - The user wants development, staging and production environments, each with separate backend services, databases and credentials. Design configuration when needed; never put secrets in a React Native bundle, logs, examples or commits. Use ignored local environment files, a safe `.env.example` containing placeholders only, and a managed secret store for deployed backend secrets. Enforce server-side authorization in every environment; use fictional data outside production.
 - Before a GitHub push, review repository contents and staged changes for secrets, personal financial data, signing keys and generated files. Git ignore rules do not remove secrets already tracked or already in history. Never assume a public repository is safe merely because it has a `.gitignore`.

@@ -8,9 +8,14 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useInitialSession } from './useInitialSession';
 import { colors } from '../theme/colors';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth';
+import { clearUserData } from '../store/clearUserData';
+import { useAppDispatch } from '../store/hooks';
+
 type RootStackParamList = {
   Welcome: undefined;
-  MainTabs: { guest: boolean };
+  MainTabs: undefined;
   AddAsset: undefined;
 };
 
@@ -28,45 +33,93 @@ export function AppNavigator() {
   }
 
   return (
+    <SessionNavigator
+      restoredUid={initialScreen === 'welcome' ? undefined : initialScreen.uid}
+    />
+  );
+}
+
+type Session =
+  | { mode: 'welcome' | 'guest' }
+  | { mode: 'authenticated'; uid: string };
+
+function verifiedSession(): Session {
+  const uid = getAuth().currentUser?.uid;
+  return uid ? { mode: 'authenticated', uid } : { mode: 'welcome' };
+}
+
+function SessionNavigator({ restoredUid }: { restoredUid?: string }) {
+  const dispatch = useAppDispatch();
+  const [session, setSession] = useState<Session>(() =>
+    restoredUid && restoredUid === getAuth().currentUser?.uid
+      ? { mode: 'authenticated', uid: restoredUid }
+      : { mode: 'welcome' },
+  );
+
+  const currentSession = useRef(session);
+  const changeSession = useCallback(
+    (next: Session) => {
+      // A callback from a previous screen must not reset the current account.
+      if (currentSession.current !== session) return;
+      currentSession.current = next;
+      dispatch(clearUserData());
+      setSession(next);
+    },
+    [dispatch, session],
+  );
+
+  useEffect(() => {
+    if (session.mode !== 'authenticated') return;
+    // A different identity must pass verification before accessing these tabs.
+    let active = true;
+    const unsubscribe = onAuthStateChanged(getAuth(), user => {
+      if (active && user?.uid !== session.uid) {
+        changeSession({ mode: 'welcome' });
+      }
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [changeSession, session]);
+
+  return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={initialScreen === 'home' ? 'MainTabs' : 'Welcome'}
+        key={session.mode}
         screenOptions={{ headerShown: false }}
       >
-        <Stack.Screen name="Welcome">
-          {({ navigation }) => (
-            <WelcomeScreen
-              onSkip={() => navigation.replace('MainTabs', { guest: true })}
-              onSignedIn={() =>
-                navigation.replace('MainTabs', { guest: false })
-              }
+        {session.mode === 'welcome' ? (
+          <Stack.Screen name="Welcome">
+            {() => (
+              <WelcomeScreen
+                onSkip={() => changeSession({ mode: 'guest' })}
+                onSignedIn={() => changeSession(verifiedSession())}
+              />
+            )}
+          </Stack.Screen>
+        ) : (
+          <>
+            <Stack.Screen name="MainTabs" options={{ title: 'Home' }}>
+              {({ navigation }) => (
+                <MainTabs
+                  guest={session.mode === 'guest'}
+                  onAddAsset={() => navigation.navigate('AddAsset')}
+                  onSignedOut={() => changeSession({ mode: 'welcome' })}
+                />
+              )}
+            </Stack.Screen>
+            <Stack.Screen
+              name="AddAsset"
+              component={AddAssetScreen}
+              options={{
+                headerShown: true,
+                title: 'Add asset',
+                headerBackVisible: true,
+              }}
             />
-          )}
-        </Stack.Screen>
-
-        <Stack.Screen
-          name="MainTabs"
-          initialParams={{ guest: initialScreen !== 'home' }}
-          options={{ title: 'Home' }}
-        >
-          {({ navigation, route }) => (
-            <MainTabs
-              guest={route.params.guest}
-              onAddAsset={() => navigation.navigate('AddAsset')}
-              onSignedOut={() => navigation.replace('Welcome')}
-            />
-          )}
-        </Stack.Screen>
-
-        <Stack.Screen
-          name="AddAsset"
-          component={AddAssetScreen}
-          options={{
-            headerShown: true,
-            title: 'Add asset',
-            headerBackVisible: true,
-          }}
-        />
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );

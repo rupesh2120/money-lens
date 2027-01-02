@@ -71,7 +71,7 @@ test('opens Home after the backend verifies a saved user', async () => {
   });
 
   expect(verifyBackendSession).toHaveBeenCalledTimes(1);
-  expect(result).toBe('home');
+  expect(result).toEqual({uid: user.uid});
 });
 
 test('opens Welcome when backend verification fails', async () => {
