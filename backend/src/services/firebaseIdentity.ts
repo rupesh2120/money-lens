@@ -1,9 +1,14 @@
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
-import { allowUnverifiedTestUser, requireVerifiedEmailForPassword } from "./identityPolicy";
+import {
+  allowUnverifiedTestUser,
+  requireVerifiedEmailForPassword,
+} from "./identityPolicy";
 
-export async function verifyFirebaseIdentity(token: string): Promise<void> {
+export async function verifyFirebaseIdentity(
+  token: string,
+): Promise<{ uid: string }> {
   const projectId = process.env.FIREBASE_PROJECT_ID;
 
   if (!projectId) {
@@ -27,4 +32,6 @@ export async function verifyFirebaseIdentity(token: string): Promise<void> {
       emailVerified: decoded.email_verified,
     });
   }
+
+  return { uid: decoded.uid };
 }

@@ -8,11 +8,12 @@ import { ProfileScreen } from '../screens/profile/ProfileScreen';
 const Tab = createBottomTabNavigator();
 
 type MainTabsProps = {
+  guest: boolean;
   onAddAsset: () => void;
   onSignedOut: () => void;
 };
 
-export function MainTabs({ onAddAsset, onSignedOut }: MainTabsProps) {
+export function MainTabs({ guest, onAddAsset, onSignedOut }: MainTabsProps) {
   return (
     <Tab.Navigator
       screenOptions={{
@@ -41,7 +42,7 @@ export function MainTabs({ onAddAsset, onSignedOut }: MainTabsProps) {
       </Tab.Screen>
 
       <Tab.Screen name="Profile">
-        {() => <ProfileScreen onSignedOut={onSignedOut} />}
+        {() => <ProfileScreen guest={guest} onSignedOut={onSignedOut} />}
       </Tab.Screen>
     </Tab.Navigator>
   );

@@ -1,3 +1,5 @@
+export class EmailVerificationRequired extends Error {}
+
 type IdentityClaims = {
   signInProvider: string;
   emailVerified?: boolean;
@@ -12,6 +14,6 @@ export function allowUnverifiedTestUser(
 
 export function requireVerifiedEmailForPassword(claims: IdentityClaims): void {
   if (claims.signInProvider === 'password' && claims.emailVerified !== true) {
-    throw new Error('Email verification required');
+    throw new EmailVerificationRequired('Email verification required');
   }
 }

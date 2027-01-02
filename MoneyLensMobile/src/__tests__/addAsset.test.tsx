@@ -1,3 +1,4 @@
+import { MainTabs } from '../navigation/MainTabs';
 import React from 'react';
 import Renderer, { act } from 'react-test-renderer';
 import { WelcomeScreen } from '../screens/welcome/WelcomeScreen';
@@ -25,6 +26,15 @@ jest.mock(
   () => require('react-native-safe-area-context/jest/mock').default,
 );
 
+jest.mock('../services/emailAccountService', () => ({
+  createEmailAccount: jest.fn(),
+  sendPasswordReset: jest.fn(),
+}));
+
+jest.mock('../services/profileService', () => ({
+  fetchMyProfile: jest.fn().mockResolvedValue(null),
+}));
+
 test('opens Add asset from Home, validates on blur and clears hidden investment details', async () => {
   let app!: Renderer.ReactTestRenderer;
   await act(async () => {
@@ -33,6 +43,7 @@ test('opens Add asset from Home, validates on blur and clears hidden investment 
   try {
     const root = app.root;
     await act(async () => root.findByType(WelcomeScreen).props.onSkip());
+    expect(root.findByType(MainTabs).props.guest).toBe(true);
     const add = root
       .findAllByType(PrimaryButton)
       .find(p => p.props.label === 'Add asset');

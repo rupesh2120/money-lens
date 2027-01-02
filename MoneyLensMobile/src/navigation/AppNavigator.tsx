@@ -4,13 +4,13 @@ import { MainTabs } from './MainTabs';
 import { WelcomeScreen } from '../screens/welcome/WelcomeScreen';
 import { AddAssetScreen } from '../screens/assets/AddAssetScreen';
 
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useInitialSession } from './useInitialSession';
 import { colors } from '../theme/colors';
 
 type RootStackParamList = {
   Welcome: undefined;
-  MainTabs: undefined;
+  MainTabs: { guest: boolean };
   AddAsset: undefined;
 };
 
@@ -21,14 +21,7 @@ export function AppNavigator() {
 
   if (initialScreen === 'loading') {
     return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.background,
-        }}
-      >
+      <View style={styles.loading}>
         <ActivityIndicator color={colors.primary} />
       </View>
     );
@@ -43,15 +36,22 @@ export function AppNavigator() {
         <Stack.Screen name="Welcome">
           {({ navigation }) => (
             <WelcomeScreen
-              onSkip={() => navigation.replace('MainTabs')}
-              onSignedIn={() => navigation.replace('MainTabs')}
+              onSkip={() => navigation.replace('MainTabs', { guest: true })}
+              onSignedIn={() =>
+                navigation.replace('MainTabs', { guest: false })
+              }
             />
           )}
         </Stack.Screen>
 
-        <Stack.Screen name="MainTabs" options={{ title: 'Home' }}>
-          {({ navigation }) => (
+        <Stack.Screen
+          name="MainTabs"
+          initialParams={{ guest: initialScreen !== 'home' }}
+          options={{ title: 'Home' }}
+        >
+          {({ navigation, route }) => (
             <MainTabs
+              guest={route.params.guest}
               onAddAsset={() => navigation.navigate('AddAsset')}
               onSignedOut={() => navigation.replace('Welcome')}
             />
@@ -71,3 +71,12 @@ export function AppNavigator() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+});

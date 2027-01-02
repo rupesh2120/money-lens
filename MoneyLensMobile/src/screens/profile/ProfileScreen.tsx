@@ -1,17 +1,43 @@
-import {useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {PrimaryButton} from '../../components/PrimaryButton';
-import {signOutCurrentUser} from '../../services/sessionService';
-import {colors} from '../../theme/colors';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { PrimaryButton } from '../../components/PrimaryButton';
+import { fetchMyProfile } from '../../services/profileService';
+import { signOutCurrentUser } from '../../services/sessionService';
+import { colors } from '../../theme/colors';
 
 type ProfileScreenProps = {
+  guest: boolean;
   onSignedOut: () => void;
 };
 
-export function ProfileScreen({onSignedOut}: ProfileScreenProps) {
+export function ProfileScreen({ guest, onSignedOut }: ProfileScreenProps) {
+  const [profileText, setProfileText] = useState('Loading profile...');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (guest) return;
+    let active = true;
+
+    fetchMyProfile()
+      .then(profile => {
+        if (!active) return;
+
+        setProfileText(
+          profile
+            ? `Signed in · Currency: ${profile.currency}`
+            : 'You are using the app without signing in.',
+        );
+      })
+      .catch(() => {
+        if (active) setProfileText('Unable to load your profile.');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [guest]);
 
   async function handleSignOut() {
     setError(null);
@@ -33,12 +59,18 @@ export function ProfileScreen({onSignedOut}: ProfileScreenProps) {
           Profile
         </Text>
 
-        <Text style={styles.description}>
-          Manage your Money Lens session.
+        <Text style={styles.description} accessibilityLiveRegion="polite">
+          {guest ? 'You are using the app without signing in.' : profileText}
         </Text>
 
         <PrimaryButton
-          label={isLoading ? 'Signing out...' : 'Sign out'}
+          label={
+            isLoading
+              ? 'Signing out...'
+              : guest
+              ? 'Return to Welcome'
+              : 'Sign out'
+          }
           disabled={isLoading}
           onPress={handleSignOut}
         />

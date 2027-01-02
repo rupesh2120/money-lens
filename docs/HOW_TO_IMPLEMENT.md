@@ -593,6 +593,36 @@ At the learner’s request, the agent adjusted [`sessionService.ts`](../MoneyLen
 
 [`ProfileScreen.tsx`](../MoneyLensMobile/src/screens/profile/ProfileScreen.tsx) calls `signOutCurrentUser`, then passes control through `onSignedOut`: `ProfileScreen → MainTabs → AppNavigator → Welcome`. The learner reports the emulator sign-out works; source was inspected and the focused Profile test passed earlier. This signs out locally; backend token revocation and protected financial data are not yet implemented.
 
+## Step — Restore a session when the app opens
+
+[`useInitialSession.ts`](../MoneyLensMobile/src/navigation/useInitialSession.ts) waits for Firebase’s initial authentication state. When a user exists, it calls `verifyBackendSession` before selecting Home; no user or a failed check selects Welcome. `latestCheck` and cleanup help ignore stale asynchronous results. [`AppNavigator.tsx`](../MoneyLensMobile/src/navigation/AppNavigator.tsx) shows a loading indicator before choosing its initial route. Existing app tests mock the hook to start at Welcome.
+
+**Flow:** `App starts → Firebase state → backend verifies saved session → Home or Welcome`. The learner reports completion; source was inspected, but emulator and test results were not independently verified. Revocation checking and financial-data authorization remain pending.
+
+## Step — Test session restoration
+
+[`useInitialSession.test.tsx`](../MoneyLensMobile/src/__tests__/useInitialSession.test.tsx) tests signed-out startup, verified startup, backend failure and a stale response after sign-out using mocks. The agent independently ran the four tests successfully.
+
+## Step — Create an email account and request a password reset
+
+[`emailAccountService.ts`](../MoneyLensMobile/src/services/emailAccountService.ts) calls Firebase to register a user or request a reset email. [`useEmailAccount.ts`](../MoneyLensMobile/src/screens/welcome/useEmailAccount.ts) manages loading, feedback and the backend session check; [`SignInForm.tsx`](../MoneyLensMobile/src/screens/welcome/SignInForm.tsx) connects the actions. The backend session route returns the Firebase UID from the verified token.
+
+**Flow:** `Email form → account hook → Firebase → backend verifies token → Home`. Password recovery uses Firebase email and requires an accessible inbox. The learner reports the flow works; source and mobile/backend TypeScript were checked and six existing mobile tests passed. The backend route test could not bind a port inside the agent sandbox; run `npm test` locally. Real email recovery remains unconfirmed. The development email-verification bypass remains active.
+
+## Step — Connect a development profile to MongoDB
+
+[`requireIdentity.ts`](../backend/src/middleware/requireIdentity.ts) verifies the Firebase token and makes its UID available to the route. [`profile.ts`](../backend/src/routes/profile.ts) uses that UID to call [`userProfile.ts`](../backend/src/services/userProfile.ts), which finds or creates a profile. [`profileService.ts`](../MoneyLensMobile/src/services/profileService.ts) calls the route when Profile opens.
+
+**Flow:** `Profile → ID token → backend verifies UID → find/create MongoDB user → Profile`. The learner reports seeing users in Compass; source was inspected, but database contents and runtime were not independently checked. This route is development-only; production identity controls and real email verification are not complete.
+
+## Session feedback and guest access
+
+[AppNavigator](../MoneyLensMobile/src/navigation/AppNavigator.tsx) marks Skip setup as guest mode. Profile skips its request even if Firebase still has a saved user. Resetting a password or changing modes clears earlier sign-in errors.
+
+[Identity middleware](../backend/src/middleware/requireIdentity.ts) returns HTTP 403 with `EMAIL_VERIFICATION_REQUIRED` when the email policy rejects a verified token. [Session verification](../MoneyLensMobile/src/services/sessionService.ts) sends a link only during interactive registration or login. Startup checks never send email. The development bypass still applies when enabled.
+
+Run `npm test -- --runInBand --watchman=false` from MoneyLensMobile and `npm test` from backend. The tests mock email delivery.
+
 ## Lesson template
 
 Copy this template for each completed step:

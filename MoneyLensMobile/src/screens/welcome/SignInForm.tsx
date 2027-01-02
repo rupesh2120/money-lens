@@ -4,6 +4,7 @@ import { PrimaryButton } from '../../components/PrimaryButton';
 import { colors } from '../../theme/colors';
 
 import { useEmailSignIn } from './useEmailSignIn';
+import { useEmailAccount } from './useEmailAccount';
 
 type SignInMethod = 'mobile' | 'email';
 
@@ -13,22 +14,41 @@ type SignInFormProps = {
 
 export function SignInForm({ onSignedIn }: SignInFormProps) {
   const [method, setMethod] = useState<SignInMethod>('mobile');
+  const [emailMode, setEmailMode] = useState<'signIn' | 'signUp'>('signIn');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const { signIn, isLoading, error } = useEmailSignIn();
+  const signInState = useEmailSignIn();
+  const accountState = useEmailAccount();
+
   const isMobile = method === 'mobile';
+  const isLoading = signInState.isLoading || accountState.isLoading;
   const label = isMobile ? 'Mobile number' : 'Email address';
 
   async function handleContinue() {
-  const success = await signIn(email, password);
+    accountState.clearFeedback();
 
-  if (success) {
-    setPassword('');
-    onSignedIn();
+    const success =
+      emailMode === 'signIn'
+        ? await signInState.signIn(email, password)
+        : await accountState.createAccount(email, password);
+
+    if (success) {
+      setPassword('');
+      onSignedIn();
+    }
   }
-}
+
+  async function handleResetPassword() {
+    signInState.clearError();
+    await accountState.resetPassword(email);
+  }
+
+  const visibleError =
+    emailMode === 'signIn'
+      ? accountState.error ?? signInState.error
+      : accountState.error;
 
   return (
     <View style={styles.card}>
@@ -41,6 +61,8 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
             disabled={isLoading}
             onPress={() => {
               setMethod(option);
+              signInState.clearError();
+              accountState.clearFeedback();
             }}
             style={[styles.tab, method === option && styles.activeTab]}
           >
@@ -86,19 +108,64 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
       <Text style={styles.hint}>
         {isMobile
           ? 'Mobile sign-in will be available later.'
-          : 'Sign in with your email and password.'}
+          : emailMode === 'signIn'
+          ? 'Sign in with your email and password.'
+          : 'Create an account with your email and password.'}
       </Text>
 
       <PrimaryButton
-        label={isLoading ? 'Signing in...' : 'Continue'}
+        label={
+          isLoading
+            ? 'Please wait...'
+            : emailMode === 'signIn'
+            ? 'Sign in'
+            : 'Create account'
+        }
         disabled={isMobile || isLoading}
         onPress={handleContinue}
       />
 
-      {!isMobile && error && (
+      {!isMobile && visibleError && (
         <Text style={styles.error} accessibilityLiveRegion="polite">
-          {error}
+          {visibleError}
         </Text>
+      )}
+
+      {!isMobile && accountState.message && (
+        <Text style={styles.availability} accessibilityLiveRegion="polite">
+          {accountState.message}
+        </Text>
+      )}
+
+      {!isMobile && (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            disabled={isLoading}
+            onPress={() => {
+              setEmailMode(emailMode === 'signIn' ? 'signUp' : 'signIn');
+              setPassword('');
+              signInState.clearError();
+              accountState.clearFeedback();
+            }}
+          >
+            <Text style={styles.authLink}>
+              {emailMode === 'signIn'
+                ? 'New here? Create an account'
+                : 'Already have an account? Sign in'}
+            </Text>
+          </Pressable>
+
+          {emailMode === 'signIn' && (
+            <Pressable
+              accessibilityRole="button"
+              disabled={isLoading}
+              onPress={handleResetPassword}
+            >
+              <Text style={styles.authLink}>Forgot password?</Text>
+            </Pressable>
+          )}
+        </>
       )}
     </View>
   );
@@ -156,5 +223,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 8,
     textAlign: 'center',
+  },
+  authLink: {
+    color: colors.primary,
+    fontSize: 14,
+    marginTop: 16,
+    minHeight: 48,
+    textAlign: 'center',
+    textAlignVertical: 'center',
   },
 });

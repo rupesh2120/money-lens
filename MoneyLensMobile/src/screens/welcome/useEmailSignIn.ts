@@ -26,7 +26,7 @@ export function useEmailSignIn() {
       await signInWithEmail(email, password);
       firebaseSignedIn = true;
 
-      await verifyBackendSession();
+      await verifyBackendSession({sendVerification: true});
       return true;
     } catch (signInError) {
       if (firebaseSignedIn) {
@@ -48,5 +48,5 @@ export function useEmailSignIn() {
     }
   }
 
-  return { signIn, isLoading, error };
+  return { signIn, isLoading, error, clearError: () => setError(null) };
 }

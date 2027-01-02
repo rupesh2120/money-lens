@@ -19,6 +19,15 @@ jest.mock('../src/navigation/useInitialSession', () => ({
   useInitialSession: () => 'welcome',
 }));
 
+jest.mock('../src/services/emailAccountService', () => ({
+  createEmailAccount: jest.fn(),
+  sendPasswordReset: jest.fn(),
+}));
+
+jest.mock('../src/services/profileService', () => ({
+  fetchMyProfile: jest.fn().mockResolvedValue(null),
+}));
+
 test('renders correctly', async () => {
   await ReactTestRenderer.act(() => {
     ReactTestRenderer.create(<App />);
