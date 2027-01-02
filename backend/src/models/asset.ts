@@ -1,22 +1,22 @@
-import {Schema, model} from 'mongoose';
+import { Schema, model } from "mongoose";
 
 const assetSchema = new Schema(
   {
     userId: {
       type: Schema.Types.ObjectId,
-      ref: 'User',
+      ref: "User",
       required: true,
     },
     type: {
       type: String,
       required: true,
       enum: [
-        'Bank account',
-        'Mutual fund',
-        'Stocks',
-        'Fixed deposit',
-        'Real estate',
-        'Other',
+        "Bank account",
+        "Mutual fund",
+        "Stocks",
+        "Fixed deposit",
+        "Real estate",
+        "Other",
       ],
     },
     name: {
@@ -30,9 +30,17 @@ const assetSchema = new Schema(
       trim: true,
       maxlength: 100,
     },
+    investedAmountPaise: {
+      type: Schema.Types.BigInt,
+      validate: {
+        validator: (value: bigint | undefined) =>
+          value === undefined || (value >= 0n && value <= 9223372036854775807n),
+        message: "Invested amount is outside the supported range",
+      },
+    },
     currency: {
       type: String,
-      default: 'INR',
+      default: "INR",
     },
   },
   {
@@ -40,6 +48,6 @@ const assetSchema = new Schema(
   },
 );
 
-assetSchema.index({userId: 1, createdAt: -1, _id: -1});
+assetSchema.index({ userId: 1, createdAt: -1, _id: -1 });
 
-export const Asset = model('Asset', assetSchema);
+export const Asset = model("Asset", assetSchema);

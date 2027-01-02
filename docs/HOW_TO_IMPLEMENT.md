@@ -14,6 +14,38 @@ This is our practical learning guide for building a mobile app and its backend. 
 
 We will explain important concepts, such as a Redux store or an API request, without describing every small component property. Examples must use fictional data and must not contain passwords, API keys, PAN or real financial records.
 
+## Preparing an asset for saving
+
+The mobile [request builder](../MoneyLensMobile/src/features/wealth/createAssetRequest.ts) turns the form into an API request, including amounts as text so decimal values are not rounded. The backend [validator](../backend/src/services/validateCreateAsset.ts) checks the fields and converts rupees to whole paise; it rejects an owner supplied by the app because ownership must come from the verified sign-in.
+
+The learner reported completing this step. Mobile and backend TypeScript checks passed, as did the two request-builder tests and five validator tests. To repeat them, run `npx jest src/__tests__/createAssetRequest.test.ts --runInBand --watchman=false` in `MoneyLensMobile`, and `node --import tsx --test src/tests/validateCreateAsset.test.ts` in `backend`.
+
+## Saving a manual asset
+
+The learner reports that saving works. The inspected flow is: Add Asset form → [Axios create request](../MoneyLensMobile/src/features/wealth/api/createAsset.ts) with Firebase token → [assets route](../backend/src/routes/assets.ts) verifies the identity and validates input → [save service](../backend/src/services/saveAsset.ts) uses a transaction for the asset, valuation and retry record → the form dispatches the existing Wealth refresh and returns to Home.
+
+A retry key identifies a repeated save while the form remains open; the server associates it with the verified owner and normalized details. If a save cannot be confirmed after the app closes, check Wealth before repeating it. The learner's runtime and test results have not been independently verified; concurrent retry and transaction integration tests remain pending. Use fictional data during development.
+
+## Showing a saved value in Wealth
+
+The [asset list service](../backend/src/services/assetList.ts) looks up each displayed asset's latest valuation for the same owner. It converts whole paise into rupee text, which the existing Axios request and Redux action deliver to [Wealth](../MoneyLensMobile/src/screens/wealth/WealthScreen.tsx). The [formatter](../MoneyLensMobile/src/utils/formatInrAmount.ts) adds Indian digit grouping without converting the amount to a floating-point number. Missing values show as unavailable.
+
+The learner corrected the large-number test expectation. Mobile TypeScript and all 57 mobile tests passed independently. To repeat: `cd MoneyLensMobile`, then `npx tsc --noEmit` and `npm test -- --runInBand --watchman=false`. A live database check and tests for ownership and latest-value selection remain pending.
+
+## Opening asset details
+
+```text
+Wealth card pressed
+  → MainTabs passes the asset ID
+  → AppNavigator opens Asset Details
+  → Asset Details finds that asset in Redux
+  → The screen displays its saved information
+```
+
+The card's `onPress` sends its ID through callbacks to the stack navigator. The navigator passes that ID to [AssetDetailsScreen](../MoneyLensMobile/src/screens/assets/AssetDetailsScreen.tsx), which finds the corresponding item in Redux. If it is missing, the screen asks the user to return to Wealth. This screen uses the already loaded list; it does not fetch a separate details API. The navigation and screen source were inspected, but emulator behavior is not yet verified. TypeScript passed; the new test currently needs a mock for the Wealth API before the full mobile suite can pass.
+
+The [Stitch project](https://stitch.google.com/projects/10967063497090487293) was reviewed: Wealth uses compact white rows with the asset name, manual/date label, value and navigation cue. Its shared design system uses an off-white background, slate text and blue accents. A dedicated Asset Details screen was not found in the existing designs, so details-screen styling can follow this system without claiming a direct screen match.
+
 ## Our planned path
 
 These are topics to learn, **not completed instructions or proof that a feature exists**. We can adjust their order as we learn.
@@ -652,6 +684,10 @@ The learner added a feature API file, `fetchWealth` async action, Redux state an
 [AppNavigator](../MoneyLensMobile/src/navigation/AppNavigator.tsx) ties authenticated screens to a Firebase UID. Sign-out or a different UID removes the private stack. Both Redux slices handle [clearUserData](../MoneyLensMobile/src/store/clearUserData.ts), resetting pending request IDs so late responses are ignored. The feature API files replace the old fetch services.
 
 Run `npm test -- --runInBand --watchman=false` in MoneyLensMobile to check sign-out and switching accounts with Add Asset open. The [asset schema](../backend/src/models/asset.ts) declares an index on owner, creation time and ID matching the list query. Confirm the index in development MongoDB separately.
+
+## Step — Test user-specific state and Axios endpoints
+
+[`clearUserData.test.tsx`](../MoneyLensMobile/src/__tests__/clearUserData.test.tsx) checks that one Redux action clears Profile and Wealth and that older responses cannot restore them. [`accountApi.test.ts`](../MoneyLensMobile/src/__tests__/accountApi.test.ts) uses mocks to check the endpoint paths, guest behavior and a changed account during a request. The agent independently passed TypeScript and all 14 mobile suites/52 tests. Emulator account switching was not independently observed.
 
 ## Lesson template
 

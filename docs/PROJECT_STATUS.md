@@ -6,7 +6,7 @@ This is the progress log for our hands-on learning project. Update it after each
 
 ## Current position
 
-The mobile prototype opens on Welcome. **Skip setup** leads to Home and five tabs; the learner reports the navigation works on the emulator. Home can open an Add Asset form prototype. Its fields use temporary screen state and Save is disabled; the source has been inspected but the latest form has not been independently tested on the emulator.
+The mobile prototype opens on Welcome. **Skip setup** leads to Home and five tabs. Home opens Add Asset, and the learner reports that saving an asset works. These latest runtime results have not been independently verified.
 
 ## Progress
 
@@ -14,7 +14,7 @@ The mobile prototype opens on Welcome. **Skip setup** leads to Home and five tab
 |---|---|---|
 | Product and MVP | Planning documented | [PRD](PRD.md), [MVP scope](MVP_SCOPE.md) and [feature matrix](FEATURE_MATRIX.md) describe the intended product. |
 | Design | Planning documented | [System](SYSTEM_DESIGN.md), [API](API_DESIGN.md), [database](DB_DESIGN.md) and [Stitch prompt](STITCH_UI_UX_PROMPT.md) are proposals. |
-| Mobile app | Navigation implemented | React Native 0.89.1 with TypeScript and a typed native stack. The Jest render test passes. Redux is pending. |
+| Mobile app | Navigation and development data flow implemented | React Native 0.89.1 with TypeScript, a typed native stack, Redux and Axios. Manual save is reported working; production readiness and current runtime tests remain unverified. |
 | Backend | Local starter running | Express health endpoint present; learner reports the switch works. Source and dependencies inspected; the Express response and compiled build were not independently checked. |
 | Database | Local connection configured | Learner reports a working local Mongoose connection to Atlas; source and ignored .env path inspected, but connection and database identity were not independently verified. |
 | Authentication | Development sign-in working (reported) | Learner reports Firebase email/password sign-in, development backend token verification and navigation succeed. Email verification, revocation checks and financial-data ownership remain pending. |
@@ -31,7 +31,7 @@ The learner chose one repository containing `MoneyLensMobile`, a future backend 
 
 ## Current next step
 
-Wealth and Profile use Redux Toolkit and Axios. Session requests also use Axios. Check sign-out and account switching on the emulator, then verify the asset index in development MongoDB. Add Asset saving remains disabled.
+Wealth and Profile use Redux Toolkit and Axios. Asset Details navigation and screen are present in source. Mobile TypeScript passed, but the new details test cannot load the Firebase module without a mock; 16 other suites and 57 tests passed. Emulator behavior and database integration remain unverified. Stitch Wealth was reviewed; a dedicated Asset Details design was not found. Next: correct the test mock and refine the UI using the shared design system.
 
 The temporary unverified-email bypass remains active for development. Real email verification, session revocation, financial-data ownership testing and production HTTPS are still pending. Two database credentials were pasted in chat; rotation has been recommended but not confirmed. Use fictional data only.
 
@@ -43,6 +43,11 @@ Before switching to a substantially different feature or topic, tell the learner
 
 | Date | Step | Result and verification | Next / blocker |
 |---|---|---|---|
+| Date not recorded | Inspected asset details and Stitch | Navigation and details screen source inspected; TypeScript passed. One new Jest suite fails loading Firebase; 16 suites/57 tests passed. Reviewed Stitch Wealth and design system; no dedicated details screen found. | Add a Wealth API test mock and verify the screen on emulator. |
+| Date not recorded | Fixed value formatting test | Learner reports completion; independently passed mobile TypeScript and all 57 mobile tests. Wealth value UI source inspected; actual emulator and database checks not independently verified. | Add a read-only asset details screen. |
+| Date not recorded | Checked Wealth value display tests | Reproduced one mobile failure: the test expected incorrectly grouped digits for a large amount; 56 other tests passed. Backend compiled and 27 tests passed; five route tests could not bind a port in the agent sandbox. | Correct the test expectation, rerun locally and verify the Wealth card. |
+| Date not recorded | Connected manual asset saving | Learner reports it works; inspected form, Axios request, authenticated route and transaction service. Runtime and tests not independently verified. Concurrent retries and restart-safe retry handling remain unverified or pending. | Show saved values and dates in Wealth; use fictional data. |
+| Date not recorded | Prepared manual asset creation | Learner reports completion; inspected the request builder and backend validator. Mobile and backend TypeScript, two mobile request tests and five backend validation tests passed. No database write or form submission exists yet. | Implement and test the end-to-end save using fictional data. |
 | 2 January 2027 | Android status bar and Add asset keyboard | Verified dark icons and visible Value date on entry and keyboard reopen on Pixel 7 API 33. TypeScript, lint on touched files and 47 mobile tests passed. | Check iOS and smaller devices. |
 | 2 January 2027 | Session cleanup and asset list index | Firebase identity changes return authenticated users to Welcome and clear Profile and Wealth together. All 47 mobile and 23 backend tests passed. The index was checked in the schema only. | Verify device behavior and database index. |
 | 2 January 2027 | Fixed guest access, verification and reset feedback | Guest Profile skips the account request. Interactive login and registration handle verification requests from the backend. 42 mobile and 22 backend tests passed. | Live email delivery and emulator checks remain pending. |
@@ -52,6 +57,7 @@ Before switching to a substantially different feature or topic, tell the learner
 | Date not recorded | Configured Android Back setting | Learner added `android:enableOnBackInvokedCallback="false"`; verified in manifest. Rebuild pending. | Create Home screen and navigator. |
 | Date not recorded | Configured Android activity | Learner added `RNScreensFragmentFactory` to `MainActivity.kt`; verified read-only. A rebuild has not yet verified the change. | Configure Android Back behavior, then build navigation. |
 | Date not recorded | Installed React Navigation | Learner reported success; verified `package.json` lists navigation core 7.5.5, native stack 7.22.0 and screens 4.31.0. Native configuration and app navigation remain pending. | Configure Android `MainActivity.kt`. |
+| Date not recorded | Verified account isolation tests | Agent independently passed mobile TypeScript and all 14 suites/52 tests after the learner corrected the test. Local HEAD is d603a1c and matches the locally known upstream; no fresh network check. | Add backend validation for asset creation; emulator isolation and actual database index still need checking. |
 | Date not recorded | Investigated account-isolation test failure | Reproduced one failing suite and TypeScript error: the suggested test imports an obsolete auth-change hook. Current SessionNavigator dispatches one clearUserData action; existing navigation tests cover account changes. | Replace outdated test with a combined Redux clear/stale-response test. |
 | Date not recorded | Verified Axios and Redux migration | Learner reports completion; inspected Profile slice, endpoint and session service. Agent independently passed mobile TypeScript and all 12 suites/45 tests. Emulator behavior not independently observed. | Add account-switch and API isolation tests before asset saving. |
 | Date not recorded | Migrated Profile and session requests | Inspected Redux Profile and Axios session changes. Reproduced one failed mobile test and a TypeScript error because an old fetch `response.ok` check remains after migration. | Remove obsolete check, then rerun TypeScript and tests. |

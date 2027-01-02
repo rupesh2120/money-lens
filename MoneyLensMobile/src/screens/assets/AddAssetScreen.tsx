@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAssetForm } from './useAssetForm';
 import { useHeaderHeight } from '@react-navigation/elements';
 import {
@@ -17,7 +17,20 @@ import { PrimaryButton } from '../../components/PrimaryButton';
 import { colors } from '../../theme/colors';
 import { AssetTypeSelector } from './AssetTypeSelector';
 
-export function AddAssetScreen() {
+import { nanoid } from '@reduxjs/toolkit';
+import { createAssetRequest } from '../../features/wealth/createAssetRequest';
+import { createAsset } from '../../features/wealth/api/createAsset';
+import { fetchWealth } from '../../features/wealth/wealthSlice';
+import { useAppDispatch } from '../../store/hooks';
+import { getInrAmountError } from '../../utils/isValidInrAmount';
+import { isValidValuationDate } from '../../utils/isValidValuationDate';
+
+type AddAssetScreenProps = {
+  uid?: string;
+  onSaved: () => void;
+};
+
+export function AddAssetScreen({ uid, onSaved }: AddAssetScreenProps) {
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const dateInput = useRef<React.ComponentRef<typeof TextInput>>(null);
   const headerHeight = useHeaderHeight();
@@ -31,6 +44,122 @@ export function AddAssetScreen() {
     current,
     invested,
   } = useAssetForm();
+
+  const dispatch = useAppDispatch();
+
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+
+  const savingRef = useRef(false);
+  const activeRef = useRef(true);
+
+  const pendingRef = useRef<{
+    fingerprint: string;
+    key: string;
+  } | null>(null);
+
+  useEffect(() => {
+    activeRef.current = true;
+
+    return () => {
+      activeRef.current = false;
+    };
+  }, []);
+
+  async function handleSave() {
+    if (!uid || savingRef.current) return;
+
+    // Show the existing field errors if the user presses Save directly.
+    name.onBlur();
+    current.onBlur();
+    invested.onBlur();
+    date.onBlur();
+
+    if (!assetType) {
+      setSaveMessage('Choose an asset type.');
+      return;
+    }
+
+    if (!name.value.trim() || name.value.trim().length > 100) {
+      setSaveMessage('Enter an asset name of up to 100 characters.');
+      return;
+    }
+
+    if (institution.trim().length > 100) {
+      setSaveMessage('Institution must be 100 characters or less.');
+      return;
+    }
+
+    if (getInrAmountError(current.value)) {
+      setSaveMessage('Check the current value.');
+      return;
+    }
+
+    if (
+      assetType !== 'Bank account' &&
+      invested.value !== '' &&
+      getInrAmountError(invested.value)
+    ) {
+      setSaveMessage('Check the invested amount.');
+      return;
+    }
+
+    if (!isValidValuationDate(date.value)) {
+      setSaveMessage('Enter a valid value date.');
+      return;
+    }
+
+    const request = createAssetRequest({
+      assetType,
+      name: name.value,
+      institution,
+      currentValue: current.value,
+      investedAmount: invested.value,
+      valuationDate: date.value,
+    });
+
+    const fingerprint = JSON.stringify(request);
+
+    if (pendingRef.current && pendingRef.current.fingerprint !== fingerprint) {
+      setSaveMessage(
+        'The previous save may have completed. Check Wealth before saving different details.',
+      );
+      return;
+    }
+
+    if (!pendingRef.current) {
+      pendingRef.current = {
+        fingerprint,
+        key: nanoid(),
+      };
+    }
+
+    savingRef.current = true;
+    setSaving(true);
+    setSaveMessage('');
+
+    try {
+      await createAsset(request, pendingRef.current.key, uid);
+
+      if (!activeRef.current) return;
+
+      // Wealth's existing Redux action fetches the saved list.
+      dispatch(fetchWealth());
+      onSaved();
+    } catch {
+      if (activeRef.current) {
+        setSaveMessage(
+          'Save could not be confirmed. Check Wealth, or retry these same details.',
+        );
+      }
+    } finally {
+      savingRef.current = false;
+
+      if (activeRef.current) {
+        setSaving(false);
+      }
+    }
+  }
 
   return (
     <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
@@ -102,10 +231,19 @@ export function AddAssetScreen() {
           <Text style={styles.sourceNote}>Source: Manually entered</Text>
 
           <View style={styles.saveArea}>
-            <PrimaryButton label="Save asset" disabled />
-            <Text style={styles.helperText}>
-              Saving will be available in a future step.
-            </Text>
+            <PrimaryButton
+              label={saving ? 'Saving...' : 'Save asset'}
+              disabled={!uid || saving}
+              onPress={handleSave}
+            />
+
+            {!uid && (
+              <Text style={styles.helperText}>Sign in to save an asset.</Text>
+            )}
+
+            {saveMessage !== '' && (
+              <Text style={styles.helperText}>{saveMessage}</Text>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

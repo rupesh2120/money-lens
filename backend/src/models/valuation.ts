@@ -46,4 +46,12 @@ const valuationSchema = new Schema(
   },
 );
 
+valuationSchema.index({
+  userId: 1,
+  assetId: 1,
+  valuationDate: -1,
+  createdAt: -1,
+  _id: -1,
+});
+
 export const Valuation = model("Valuation", valuationSchema);

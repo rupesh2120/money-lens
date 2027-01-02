@@ -11,10 +11,16 @@ const Tab = createBottomTabNavigator();
 type MainTabsProps = {
   guest: boolean;
   onAddAsset: () => void;
+  onOpenAsset: (assetId: string) => void;
   onSignedOut: () => void;
 };
 
-export function MainTabs({ guest, onAddAsset, onSignedOut }: MainTabsProps) {
+export function MainTabs({
+  guest,
+  onAddAsset,
+  onOpenAsset,
+  onSignedOut,
+}: MainTabsProps) {
   return (
     <Tab.Navigator
       screenOptions={{
@@ -31,7 +37,7 @@ export function MainTabs({ guest, onAddAsset, onSignedOut }: MainTabsProps) {
       </Tab.Screen>
 
       <Tab.Screen name="Wealth">
-        {() => <WealthScreen guest={guest} />}
+        {() => <WealthScreen guest={guest} onOpenAsset={onOpenAsset} />}
       </Tab.Screen>
 
       <Tab.Screen name="Money">

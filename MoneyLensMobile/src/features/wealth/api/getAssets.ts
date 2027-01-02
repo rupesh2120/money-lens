@@ -7,10 +7,32 @@ function isAssetItem(value: unknown): value is AssetItem {
 
   const item = value as Record<string, unknown>;
 
+  if (
+    typeof item.id !== 'string' ||
+    typeof item.name !== 'string' ||
+    typeof item.type !== 'string'
+  ) {
+    return false;
+  }
+
+  if (item.valuation === undefined || item.valuation === null) {
+    return true;
+  }
+
+  if (
+    typeof item.valuation !== 'object' ||
+    Array.isArray(item.valuation)
+  ) {
+    return false;
+  }
+
+  const valuation = item.valuation as Record<string, unknown>;
+
   return (
-    typeof item.id === 'string' &&
-    typeof item.name === 'string' &&
-    typeof item.type === 'string'
+    typeof valuation.amount === 'string' &&
+    /^\d+\.\d{2}$/.test(valuation.amount) &&
+    typeof valuation.date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(valuation.date)
   );
 }
 

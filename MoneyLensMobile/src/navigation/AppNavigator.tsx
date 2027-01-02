@@ -13,10 +13,13 @@ import { getAuth, onAuthStateChanged } from '@react-native-firebase/auth';
 import { clearUserData } from '../store/clearUserData';
 import { useAppDispatch } from '../store/hooks';
 
+import { AssetDetailsScreen } from '../screens/assets/AssetDetailsScreen';
+
 type RootStackParamList = {
   Welcome: undefined;
   MainTabs: undefined;
   AddAsset: undefined;
+  AssetDetails: { assetId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -104,20 +107,43 @@ function SessionNavigator({ restoredUid }: { restoredUid?: string }) {
               {({ navigation }) => (
                 <MainTabs
                   guest={session.mode === 'guest'}
+                  onOpenAsset={assetId =>
+                    navigation.navigate('AssetDetails', { assetId })
+                  }
                   onAddAsset={() => navigation.navigate('AddAsset')}
                   onSignedOut={() => changeSession({ mode: 'welcome' })}
                 />
               )}
             </Stack.Screen>
             <Stack.Screen
+              name="AssetDetails"
+              options={{
+                headerShown: true,
+                title: 'Asset details',
+                headerBackVisible: true,
+              }}
+            >
+              {({ route }) => (
+                <AssetDetailsScreen assetId={route.params.assetId} />
+              )}
+            </Stack.Screen>
+            <Stack.Screen
               name="AddAsset"
-              component={AddAssetScreen}
               options={{
                 headerShown: true,
                 title: 'Add asset',
                 headerBackVisible: true,
               }}
-            />
+            >
+              {({ navigation }) => (
+                <AddAssetScreen
+                  uid={
+                    session.mode === 'authenticated' ? session.uid : undefined
+                  }
+                  onSaved={() => navigation.goBack()}
+                />
+              )}
+            </Stack.Screen>
           </>
         )}
       </Stack.Navigator>

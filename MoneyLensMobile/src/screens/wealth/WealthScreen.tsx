@@ -1,18 +1,21 @@
-import {useCallback} from 'react';
-import {useFocusEffect} from '@react-navigation/native';
-import {FlatList, StyleSheet, Text, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {clearWealth, fetchWealth} from '../../features/wealth/wealthSlice';
-import {useAppDispatch, useAppSelector} from '../../store/hooks';
-import {colors} from '../../theme/colors';
+import { useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { clearWealth, fetchWealth } from '../../features/wealth/wealthSlice';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { colors } from '../../theme/colors';
+
+import { formatInrAmount } from '../../utils/formatInrAmount';
 
 type WealthScreenProps = {
   guest: boolean;
+  onOpenAsset: (assetId: string) => void;
 };
 
-export function WealthScreen({guest}: WealthScreenProps) {
+export function WealthScreen({ guest, onOpenAsset }: WealthScreenProps) {
   const dispatch = useAppDispatch();
-  const {items, hasMore, status} = useAppSelector(state => state.wealth);
+  const { items, hasMore, status } = useAppSelector(state => state.wealth);
 
   useFocusEffect(
     useCallback(() => {
@@ -53,11 +56,36 @@ export function WealthScreen({guest}: WealthScreenProps) {
         <FlatList
           data={guest ? [] : items}
           keyExtractor={item => item.id}
-          renderItem={({item}) => (
-            <View style={styles.card}>
-              <Text style={styles.assetName}>{item.name}</Text>
-              <Text style={styles.assetType}>{item.type}</Text>
-            </View>
+          renderItem={({ item }) => (
+            <Pressable
+              style={styles.card}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${item.name} details`}
+              onPress={() => onOpenAsset(item.id)}
+            >
+              <View style={styles.cardRow}>
+                <View style={styles.assetInformation}>
+                  <Text style={styles.assetName}>{item.name}</Text>
+                  <Text style={styles.assetType}>{item.type}</Text>
+
+                  {item.valuation && (
+                    <Text style={styles.assetType}>
+                      Value date: {item.valuation.date}
+                    </Text>
+                  )}
+                </View>
+
+                <View style={styles.valueContainer}>
+                  <Text style={styles.assetValue}>
+                    {item.valuation
+                      ? formatInrAmount(item.valuation.amount)
+                      : 'Value unavailable'}
+                  </Text>
+
+                  <Text style={styles.chevron}>›</Text>
+                </View>
+              </View>
+            </Pressable>
           )}
           ListFooterComponent={
             !guest && hasMore ? (
@@ -71,10 +99,10 @@ export function WealthScreen({guest}: WealthScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  screen: {flex: 1, backgroundColor: colors.background},
-  content: {flex: 1, padding: 24},
-  title: {color: colors.text, fontSize: 28, fontWeight: '700'},
-  message: {color: colors.textMuted, fontSize: 15, marginTop: 16},
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { flex: 1, padding: 24 },
+  title: { color: colors.text, fontSize: 28, fontWeight: '700' },
+  message: { color: colors.textMuted, fontSize: 15, marginTop: 16 },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -83,6 +111,32 @@ const styles = StyleSheet.create({
     padding: 16,
     marginTop: 16,
   },
-  assetName: {color: colors.text, fontSize: 16, fontWeight: '600'},
-  assetType: {color: colors.textMuted, fontSize: 14, marginTop: 4},
+  assetName: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  assetType: { color: colors.textMuted, fontSize: 14, marginTop: 4 },
+  assetValue: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: '600',
+    flexShrink: 1,
+    textAlign: 'right',
+  },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  assetInformation: {
+    flex: 1,
+  },
+  valueContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+    gap: 8,
+  },
+  chevron: {
+    color: colors.textMuted,
+    fontSize: 24,
+  },
 });
